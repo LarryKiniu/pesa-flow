@@ -1,5 +1,26 @@
-
+const { Queue } = require("bullmq");
+const Redis = require("ioredis");
+const redisConfig = require("../configs/redis");
 const ClientRequest = require("../repository/models/clientRequestModel");
+
+const redisConnection = new Redis(redisConfig);
+
+// BullMQ Queues
+const b2cQueue = new Queue("b2c-queue", { connection: redisConnection });
+const bbgQueue = new Queue("bbg-queue", { connection: redisConnection });
+const bpbQueue = new Queue("bpb-queue", { connection: redisConnection });
+const stkQueue = new Queue("stk-queue", { connection: redisConnection });
+const statusQueue = new Queue("status-queue", { connection: redisConnection });
+const stkStatusQueue = new Queue("stk-status-queue", { connection: redisConnection });
+
+const TXN_QUEUE_MAP = {
+	"STK": stkQueue,
+	"BBG": bbgQueue,
+	"BPB": bpbQueue,
+	"B2C": b2cQueue,
+	"STATUS_CHECK": statusQueue,
+	"STK_STATUS_CHECK": stkStatusQueue
+}
 
 const saveClientRequest = async (data) => {
 	const clientRequest = new ClientRequest(data);
@@ -23,6 +44,17 @@ const executeTransaction = async (data) => {
 			requestPayload: { transactionId, ...requestPayload },
 			responsePayload
 		});
+
+		const transactionQueue = TXN_QUEUE_MAP[requestPayload.transactionType];
+		await transactionQueue.add(`execute-${requestPayload.transactionType}`, {
+			requestID: requestID,
+			amount: requestPayload.amount,
+			receiver: requestPayload.receiver,
+			transactionId: transactionId,
+			remarks: requestPayload.remarks,
+			accountNumber: requestPayload.accountNumber
+		});
+
 
 		return responsePayload;
 	} catch (err) {

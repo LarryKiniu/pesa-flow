@@ -1,13 +1,46 @@
-const express = require("ultimate-express");
+const express = require("express");
 const cors = require("cors");
 const pinoHttp = require("pino-http");
+const { Queue } = require("bullmq");
+const { createBullBoard } = require("@bull-board/api");
+const { BullMQAdapter } = require("@bull-board/api/bullMQAdapter");
+const { ExpressAdapter } = require("@bull-board/express");
+const Redis = require("ioredis");
+const redisConfig = require("./configs/redis");
 const logger = require("./configs/logger");
 const globalErrorHandler = require("./middlewares/globalErrorHandler");
 const connectDB = require("./repository/db"); 
 const v1 = require("./routes/v1");
 
+const redisConnection = new Redis(redisConfig);
+// BullMQ Queues
+const b2cQueue = new Queue("b2c-queue", { connection: redisConnection });
+const bbgQueue = new Queue("bbg-queue", { connection: redisConnection });
+const bpbQueue = new Queue("bpb-queue", { connection: redisConnection });
+const stkQueue = new Queue("stk-queue", { connection: redisConnection });
+const statusQueue = new Queue("status-queue", { connection: redisConnection });
+const stkStatusQueue = new Queue("stk-status-queue", { connection: redisConnection });
+
+// Setup bull board
+const serverAdapter = new ExpressAdapter();
+serverAdapter.setBasePath("/admin/queues");
+createBullBoard({
+	queues:[ 
+		new BullMQAdapter(b2cQueue),
+		new BullMQAdapter(bbgQueue),
+		new BullMQAdapter(bpbQueue),
+		new BullMQAdapter(stkQueue),
+		new BullMQAdapter(statusQueue),
+		new BullMQAdapter(stkStatusQueue)
+	],
+	serverAdapter: serverAdapter
+});
 const app = express();
+app.set('view engine', 'ejs');
+const uiPath = require.resolve('@bull-board/ui/dist/index.ejs').replace(/\/index\.ejs$/, '');
+app.set('views', uiPath);
 connectDB().catch(error => logger.error(error.message));
+app.use("/admin/queues", serverAdapter.getRouter());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
