@@ -1,4 +1,3 @@
-
 const { z } = require("zod");
 const resultParameterSchema = z.object({
 	"Key": z.string(),

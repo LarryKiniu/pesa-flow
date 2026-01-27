@@ -128,14 +128,14 @@ const bpbRequest = (token, destination, amount, transactionId, remarks, accountN
 		"SecurityCredential": credentials,
 		"CommandID": process.env.BPB_COMMAND_ID,
 		"SenderIdentifierType": process.env.BPB_SENDER_IDENTIFIER_TYPE,
-		"RecieverIdentifierType": process.env.BPB_RECEIVER_IDENTFIER_TYPE,
+		"RecieverIdentifierType": process.env.BPB_RECEIVER_IDENTIFIER_TYPE,
 		"Amount": amount,
 		"PartyA": process.env.BPB_SHORT_CODE,
 		"PartyB": destination,
 		"AccountReference": accountNumber,
 		"Requester": "",
 		"Remarks": remarks,
-		"QueueTimeOutURL": process.env.BPBQueueTimeoutURL,
+		"QueueTimeOutURL": process.env.BPB_QueueTimeoutURL,
 		"ResultURL": process.env.BPB_RESULTS_URL
 	}
 
@@ -149,6 +149,7 @@ const bpbRequest = (token, destination, amount, transactionId, remarks, accountN
 		data: record
 	})
 	.then( response => {
+		console.log(response);
 		return {
 			transactionId,
 			requestPayload: record,
@@ -156,6 +157,7 @@ const bpbRequest = (token, destination, amount, transactionId, remarks, accountN
 		}
 	})
 	.catch( error => {
+		console.error(error);
 		logger.error(error.message);
 	})
 }
