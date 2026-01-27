@@ -1,6 +1,8 @@
 const { z } = require("zod");
-const B2BShortcode = process.env.B2B_SHORTCODE;
-const B2CShortcode = process.env.B2C_SHORTCODE;
+const STKShortcode = process.env.STK_SHORT_CODE;
+const BBGShortcode = process.env.BBG_SHORT_CODE;
+const BPBShortcode = process.env.BPB_SHORT_CODE;
+const B2CShortcode = process.env.B2C_SHORT_CODE
 
 const kenyanPhoneNumberSchema = z.string()		 
 		   .min(12, { message: "receiver number must be at least 12 digits (254...)" })
@@ -10,7 +12,7 @@ const kenyanPhoneNumberSchema = z.string()
 		   });
 const clientTransactionRequestSchema = z.object({
 	transactionId: z.string(),
-	sourcePaybill: z.literal(B2BShortcode).or(z.literal(B2CShortcode)),
+	sourcePaybill: z.literal(STKShortcode).or(z.literal(BBGShortcode)).or(z.literal(BPBShortcode)).or(z.literal(B2CShortcode)),
 	receiver: z.union([ z.string().min(6), kenyanPhoneNumberSchema ]),
 	expectedName: z.string().nullish(),
 	transactionType: z.enum(["B2C", "BBG", "BPB", "STATUS_CHECK", "STK", "STK_STATUS_CHECK"]),

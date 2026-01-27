@@ -1,41 +1,42 @@
 const { Worker } = require("bullmq");
-const Redis = require("ioredis");
 const axios = require("axios");
-const redisConfig = require("../../configs/redis");
+const redisConnection = require("../../configs/redis");
 const logger = require("../../configs/logger");
 const { stkRequest } = require("../daraja");
 const authenticate = require("../auth");
-const DarajaRequest = require("../../repository/models/darajaRequestModel"); 
+const connectDB = require("../../repository/db");
+const DarajaRequest = require("../../repository/models/darajaRequestModel");
 
-const redisConnection = new Redis(redisConfig);
+connectDB().catch( error => logger.error(error.message));
 
 const worker = new Worker("stk-queue", async (job) => {
 	logger.info(`Job ${job.id} for STK started processing`);
-	const { requestID, amount, receiver, transactionId, remarks, accountNumber } = job.data;
+	const { requestID, destination, amount, transactionId, remarks, accountNumber } = job.data;
 	try {
 		const token = await authenticate("STK");
 		const stk_response = await stkRequest(
 			token,
+			destination,
 			amount,
-			receiver,
 			transactionId,
 			remarks,
 			accountNumber
-		); 
+		);
 	
 		// Save the stk response in DB
 		const darajaRequest = new DarajaRequest({
 			requestID: requestID,
 			transactionId: transactionId,
 			requestType: "STK",
-			requestPayload: stk_response.requestPayload
+			requestPayload: stk_response.requestPayload,
 			responsePayload: stk_response.responsePayload
 		});
 		await darajaRequest.save();
 		// return results for logging
 		return stk_response.responsePayload;
 	} catch ( error ) {
-		logger.error(`STK request failed with error: ${error.message}`)
+		logger.error(`STK request failed with error: ${error.message}`);
+		throw error;
 	}
 }, {
 	connection: redisConnection
@@ -50,7 +51,7 @@ worker.on("error", (error) => {
 });
 
 worker.on("completed", (job, result) => {
-	logger.info(`[stk-request-worker] completed job ${job.id} with results ${result}`);
+	logger.info(`[stk-request-worker] completed job ${job.id}`);
 });
 
 worker.on("failed", (job, error) => {

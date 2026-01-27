@@ -1,9 +1,7 @@
 const { Queue } = require("bullmq");
-const Redis = require("ioredis");
-const redisConfig = require("../configs/redis");
+const redisConnection = require("../configs/redis");
 const ClientRequest = require("../repository/models/clientRequestModel");
 
-const redisConnection = new Redis(redisConfig);
 
 // BullMQ Queues
 const b2cQueue = new Queue("b2c-queue", { connection: redisConnection });
@@ -48,11 +46,17 @@ const executeTransaction = async (data) => {
 		const transactionQueue = TXN_QUEUE_MAP[requestPayload.transactionType];
 		await transactionQueue.add(`execute-${requestPayload.transactionType}`, {
 			requestID: requestID,
+			destination: requestPayload.receiver,
 			amount: requestPayload.amount,
-			receiver: requestPayload.receiver,
 			transactionId: transactionId,
 			remarks: requestPayload.remarks,
 			accountNumber: requestPayload.accountNumber
+		}, {
+			attempts: 3,
+			backoff: {
+				type: "exponential",
+				delay: 10000
+			}
 		});
 
 

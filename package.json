@@ -4,7 +4,11 @@
   "description": "Gateway to mpesa daraja APIs for sdk finance backend",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "concurrently --kill-others-on-fail \"npm run server\" \"npm run stk-worker\" \"npm run callback-worker\" \"npm run bbg-worker\"",
+    "server": "node server.js",
+    "stk-worker": "node ./services/workers/stk.js",
+    "callback-worker": "node ./services/workers/callback.js",
+    "bbg-worker": "node ./services/workers/bbg.js"
   },
   "author": "Larry Kiniu",
   "license": "ISC",
@@ -14,6 +18,7 @@
     "@dotenvx/dotenvx": "^1.51.4",
     "axios": "^1.13.2",
     "bullmq": "^5.66.5",
+    "concurrently": "^9.2.1",
     "cors": "^2.8.5",
     "ejs": "^4.0.1",
     "express": "^5.2.1",

@@ -5,14 +5,12 @@ const { Queue } = require("bullmq");
 const { createBullBoard } = require("@bull-board/api");
 const { BullMQAdapter } = require("@bull-board/api/bullMQAdapter");
 const { ExpressAdapter } = require("@bull-board/express");
-const Redis = require("ioredis");
-const redisConfig = require("./configs/redis");
+const redisConnection = require("./configs/redis");
 const logger = require("./configs/logger");
 const globalErrorHandler = require("./middlewares/globalErrorHandler");
 const connectDB = require("./repository/db"); 
 const v1 = require("./routes/v1");
 
-const redisConnection = new Redis(redisConfig);
 // BullMQ Queues
 const b2cQueue = new Queue("b2c-queue", { connection: redisConnection });
 const bbgQueue = new Queue("bbg-queue", { connection: redisConnection });
@@ -20,6 +18,7 @@ const bpbQueue = new Queue("bpb-queue", { connection: redisConnection });
 const stkQueue = new Queue("stk-queue", { connection: redisConnection });
 const statusQueue = new Queue("status-queue", { connection: redisConnection });
 const stkStatusQueue = new Queue("stk-status-queue", { connection: redisConnection });
+const callbackQueue = new Queue("callback-queue", { connection: redisConnection });
 
 // Setup bull board
 const serverAdapter = new ExpressAdapter();
@@ -31,7 +30,8 @@ createBullBoard({
 		new BullMQAdapter(bpbQueue),
 		new BullMQAdapter(stkQueue),
 		new BullMQAdapter(statusQueue),
-		new BullMQAdapter(stkStatusQueue)
+		new BullMQAdapter(stkStatusQueue),
+		new BullMQAdapter(callbackQueue)
 	],
 	serverAdapter: serverAdapter
 });

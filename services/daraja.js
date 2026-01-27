@@ -14,18 +14,18 @@ const getRequestData = (shortCode, passKey) => {
 	}
 }
 
-const stkRequest = (token, amount, phone, transactionId, remarks, accountNumber) => {
+const stkRequest = (token, destination, amount, transactionId, remarks, accountNumber) => {
 	const { timestamp, base64Data } = getRequestData(process.env.STK_SHORT_CODE, process.env.PASS_KEY);
 	let record = {
 		"BusinessShortCode": process.env.STK_SHORT_CODE,
 		"Password": base64Data,
 		"Timestamp": timestamp,
-		"TransactionType": "CustomerPaybillOnline",
+		"TransactionType": process.env.STK_TRANSACTION_TYPE,
 		"Amount": amount,
-		"PartyA": phone,
-		"PartB": process.env.STK_PARTYB,
-		"PhoneNumber": phone,
-		"CallbackURL": process.env.STK_CALLBACK_URL,
+		"PartyA": destination,
+		"PartyB": process.env.STK_PARTYB,
+		"PhoneNumber": destination,
+		"CallBackURL": process.env.STK_CALLBACK_URL,
 		"AccountReference": accountNumber,
 		"TransactionDesc": remarks
 	}
@@ -39,7 +39,7 @@ const stkRequest = (token, amount, phone, transactionId, remarks, accountNumber)
 		},
 		data: record
 	})
-	.then( response => {
+	.then( (response) => {
 		return {
 			transactionId,
 			requestPayload: record,
@@ -47,7 +47,8 @@ const stkRequest = (token, amount, phone, transactionId, remarks, accountNumber)
 		}
 	})
 	.catch( error => {
-		logger.error(error.message)
+		logger.error(error);
+		throw error;
 	});
 }
 
@@ -86,16 +87,16 @@ const bbgRequest = (token, destination, amount, transactionId, remarks, accountN
 	let record = {
 		"Initiator": process.env.BBG_INITIATOR,
 		"SecurityCredential": credentials,
-		"CommandID": "BusinessBuyGoods",
-		"SenderIdentifierType": "4",
-		"ReceiverIdentifierType": "2",
+		"CommandID": process.env.BBG_COMMAND_ID,
+		"SenderIdentifierType": process.env.BBG_SENDER_IDENTIFIER_TYPE,
+		"RecieverIdentifierType": process.env.BBG_RECEIVER_IDENTIFIER_TYPE,
 		"Amount": amount,
-		"PartyA":, process.BBG_SHORT_CODE,
+		"PartyA": process.env.BBG_SHORT_CODE,
 		"PartyB": destination,
 		"AccountReference": accountNumber,
 		"Requester": "",
 		"Remarks": remarks,
-		"QueueTimeoutURL": process.env.BBG_QueueTimeoutURL,
+		"QueueTimeOutURL": process.env.BBG_QueueTimeoutURL,
 		"ResultURL": process.env.BBG_RESULTS_URL
 	}
 
@@ -125,16 +126,16 @@ const bpbRequest = (token, destination, amount, transactionId, remarks, accountN
 	let record = {
 		"Initiator": process.env.BPB_INITIATOR,
 		"SecurityCredential": credentials,
-		"CommandID": "BusinessPayBill",
-		"SenderIdentifierType": "4",
-		"ReceiverIdentifierType": "4",
+		"CommandID": process.env.BPB_COMMAND_ID,
+		"SenderIdentifierType": process.env.BPB_SENDER_IDENTIFIER_TYPE,
+		"RecieverIdentifierType": process.env.BPB_RECEIVER_IDENTFIER_TYPE,
 		"Amount": amount,
-		"PartyA":, process.BPB_SHORT_CODE,
+		"PartyA": process.env.BPB_SHORT_CODE,
 		"PartyB": destination,
 		"AccountReference": accountNumber,
 		"Requester": "",
 		"Remarks": remarks,
-		"QueueTimeoutURL": process.env.BPBQueueTimeoutURL,
+		"QueueTimeOutURL": process.env.BPBQueueTimeoutURL,
 		"ResultURL": process.env.BPB_RESULTS_URL
 	}
 
@@ -165,12 +166,12 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 		"OriginatorConversationID": transactioId,
 		"Initiator": process.env.B2C_INITIATOR,
 		"SecurityCredential": credentials,
-		"CommandID": "BusinessPayment",
+		"CommandID": process.env.B2C_COMMAND_ID,
 		"Amount": amount,
 		"PartyA": process.env.B2C_SHORT_CODE,
 		"PartyB": destination,
 		"Remarks": remarks,
-		"QueueTimeoutURL": process.env.B2C_TIMEOUT_URL,
+		"QueueTimeOutURL": process.env.B2C_TIMEOUT_URL,
 		"ResultURL": process.env.B2C_RESULTS_URL,
 		"Occassion": accountNumber
 	}
@@ -181,7 +182,7 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 		headers: {
 			"Authorization": `Bearer ${token}`,
 			"Content-Type": "application/json"
-		}
+		},
 		data: record
 	})
 	.then( response => {
