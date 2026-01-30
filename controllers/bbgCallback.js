@@ -26,7 +26,7 @@ const findClientRequest = async ( requestID ) => {
 
 const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 	const { ResultParameter } = darajaResult.Result.ResultParameters;
-	const [, amountObject, ...rest] = ResultParameter;
+	const amountObject = ResultParameter.filter( obj => obj.Key === "Amount" )[0];
 	const status = Number(darajaResult.Result.ResultCode) === 0 ? "SUCCESS" : "FAILED";
 	let record = {
 		requestID: clientRequest.requestID,

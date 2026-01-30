@@ -26,7 +26,8 @@ const findClientRequest = async ( requestID ) => {
 
 const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 	const { Item } = darajaResult.Body.stkCallback.CallbackMetadata;
-	const [amountObject, mpesaRefObject, txnDateObject, phoneNumberObject] = Item;
+	const amountObject = Item.filter( obj => obj.Name === "Amount" )[0];
+	const mpesaRefObject = Item.filter( obj => obj.Name === "MpesaReceiptNumber" )[0];
 	const status = darajaResult.Body.stkCallback.ResultCode === 0 ? "SUCCESS" : "FAILED";
 	let record = {
 		requestID: clientRequest.requestID,
