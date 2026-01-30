@@ -4,12 +4,14 @@
   "description": "Gateway to mpesa daraja APIs for sdk finance backend",
   "main": "index.js",
   "scripts": {
-    "start": "concurrently --kill-others-on-fail \"npm run server\" \"npm run stk-worker\" \"npm run callback-worker\" \"npm run bbg-worker\" \"npm run bpb-worker\"",
+    "start": "concurrently --kill-others-on-fail \"npm run server\" \"npm run stk-worker\" \"npm run callback-worker\" \"npm run bbg-worker\" \"npm run bpb-worker\" \"npm run b2c-worker\" \"npm run stk-confirm-worker\"",
     "server": "node server.js",
     "stk-worker": "node ./services/workers/stk.js",
     "callback-worker": "node ./services/workers/callback.js",
     "bbg-worker": "node ./services/workers/bbg.js",
-    "bpb-worker": "node ./services/workers/bpb.js"
+    "bpb-worker": "node ./services/workers/bpb.js",
+    "b2c-worker": "node ./services/workers/b2c.js",
+    "stk-confirm-worker": "node ./services/workers/stk_query.js"
   },
   "author": "Larry Kiniu",
   "license": "ISC",

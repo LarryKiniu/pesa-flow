@@ -1,0 +1,96 @@
+const { nanoid } = require("nanoid");
+const sendCallback = require("../services/sendCallback");
+const logger = require("../configs/logger");
+const { validateB2cCallback } = require("../validators/b2cCallback");
+const ClientRequest = require("../repository/models/clientRequestModel");
+const DarajaRequest = require("../repository/models/darajaRequestModel");
+const DarajaResult = require("../repository/models/darajaResultModel");
+
+const saveClientRequest = async (data) => {
+	const clientRequest = new ClientRequest(data);
+	await clientRequest.save();
+}
+
+const findDarajaRequest = async ( OriginatorConversationID, ConversationID ) => {
+	return await DarajaRequest.findOne({
+		"responsePayload.OriginatorConversationID": OriginatorConversationID,
+		"responsePayload.ConversationID": ConversationID
+	});
+}
+
+const findClientRequest = async ( requestID ) => {
+	return await ClientRequest.findOne({
+		"requestID": requestID
+	});
+}
+
+const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
+	const { ResultParameter } = darajaResult.Result.ResultParameters;
+	const [, amountObject, ...rest] = ResultParameter;
+	const status = Number(darajaResult.Result.ResultCode) === 0 ? "SUCCESS" : "FAILED";
+	let record = {
+		requestID: clientRequest.requestID,
+		transactionId: clientRequest.requestPayload.transactionId,
+		transactionType: clientRequest.requestPayload.transactionType,
+		amount: amountObject.Value,
+		mpesaTransactionId: darajaResult.Result.TransactionID,
+		status: status,
+		remarks: clientRequest.requestPayload.remarks,
+		partyA: darajaRequest.requestPayload.PartyA,
+		partyB: darajaRequest.requestPayload.PartyB,
+		otherTransactionId: darajaResult.Result.OriginatorConversationID,
+		conversationId: darajaResult.Result.ConversationID,
+		callbackUrl: clientRequest.requestPayload.callbackUrl
+	};
+
+	const darajaRes = new DarajaResult(record)
+	await darajaRes.save();
+	return darajaRes;
+}
+
+
+
+const handleB2cResponse = async (req, res, next) => {
+	req.log.info("Processing b2c response");
+	try{
+		const validB2cCallback = validateB2cCallback(req.body);
+		const { OriginatorConversationID, ConversationID } = req.body.Result;
+		const darajaRequest = await findDarajaRequest(OriginatorConversationID, ConversationID);
+		const originalClientRequest = await findClientRequest(darajaRequest.requestID);
+		const { callbackUrl } = originalClientRequest.requestPayload;
+		const darajaResult = await saveDarajaResult(originalClientRequest, darajaRequest, req.body);
+
+		let record = {
+			callbackUrl: callbackUrl,
+			transactionId: originalClientRequest.requestPayload.transactionId,
+			connectorId: originalClientRequest.responsePayload.connectorId,
+			transactionStatus: darajaResult.status,
+			mpesaTransactionId: darajaResult.mpesaTransactionId,
+			additionalInfo: {
+				result: req.body.Result
+			}
+		}
+
+		await sendCallback(record);
+
+		const requestID = nanoid();
+
+		const responsePayload = {
+			statusCode: "OK",
+			statusCodeValue: 200
+		}
+
+		await saveClientRequest({
+			requestID: requestID,
+			requestPayload: req.body,
+			responsePayload: responsePayload
+		});
+
+		res.status(200).json(responsePayload);
+	} catch (error) {
+		logger.error(error.message);
+		throw error;
+	}
+}
+
+module.exports = handleB2cResponse;

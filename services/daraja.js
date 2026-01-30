@@ -72,7 +72,7 @@ const stkConfirm = (token, checkoutRequestId) => {
 	})
 	.then( response => {
 		return {
-			checkoutRequestId,
+			transactionId: checkoutRequestId,
 			requestPayload: record,
 			responsePayload: response.data
 		}
@@ -199,10 +199,48 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 	})
 }
 
+const transactionStatus = (token, transactionId, originalConversationId) => {
+	let credentials = encryptPassword(process.env.TXN_STATUS_MPESA_PWD, process.env.TXN_STATUS_CERT_PATH);
+	let record = {
+		"Initiator": process.env.TXN_STATUS_INITIATOR,
+		"SecurityCredential": credentials,
+		"CommandID": process.env.TXN_STATUS_COMMAND_ID,
+		"TransactionID": transactionId,
+		"OriginalConversationID": originalConversationId,
+		"PartyA": process.env.TXN_STATUS_SHORT_CODE,
+		"IdentifierType": process.env.TXN_STATUS_IDENTIFIER_TYPE
+		"Remarks": "OK",
+		"QueueTimeOutURL": process.env.TXN_STATUS_TIMEOUT_URL,
+		"ResultURL": process.env.TXN_STATUS_RESULTS_URL,
+		"Occassion": "OK"
+	}
+
+	return axios({
+		method: "post",
+		url: process.env.TXN_STATUS_REQUEST_URL,
+		headers: {
+			"Authorization": `Bearer ${token}`,
+			"Content-Type": "application/json"
+		},
+		data: record
+	})
+	.then( response => {
+		return {
+			transactionId,
+			requestPayload: record,
+			responsePayload: response.data
+		}
+	})
+	.catch( error => {
+		logger.error(error.message);
+	})
+}
+
 module.exports = {
 	stkRequest,
 	stkConfirm,
 	bbgRequest,
 	bpbRequest,
-	b2cRequest
+	b2cRequest,
+	transactionStatus
 }
