@@ -48,17 +48,17 @@ const worker = new Worker("status-queue", async (job) => {
 });
 
 worker.on("ready", () => {
-	logger.info("[status-check-worker] ready!");
+	logger.info("[txn-status-worker] ready!");
 });
 
 worker.on("error", (error) => {
-	logger.error(`[status-check-worker] error: ${error.message}`);
+	logger.error(`[txn-status-worker] error: ${error.message}`);
 });
 
 worker.on("completed", (job, result) => {
-	logger.info(`[status-check-worker] completed job ${job.id}`);
+	logger.info(`[txn-status-worker] completed job ${job.id}`);
 });
 
 worker.on("failed", (job, error) => {
-	logger.error(`[status-check-worker] failed for job ${job.id} with error: ${error.message}`);
+	logger.error(`[txn-status-worker] failed for job ${job.id} with error: ${error.message}`);
 });

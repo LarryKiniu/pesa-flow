@@ -1,6 +1,7 @@
 const { Queue } = require("bullmq");
 const redisConnection = require("../configs/redis");
 const ClientRequest = require("../repository/models/clientRequestModel");
+const { createJobs, createFlow } = require("./flow");
 
 
 // BullMQ Queues
@@ -42,22 +43,26 @@ const executeTransaction = async (data) => {
 			requestPayload: { transactionId, ...requestPayload },
 			responsePayload
 		});
-
-		const transactionQueue = TXN_QUEUE_MAP[requestPayload.transactionType];
-		await transactionQueue.add(`execute-${requestPayload.transactionType}`, {
-			requestID: requestID,
-			destination: requestPayload.receiver,
-			amount: requestPayload.amount,
-			transactionId: transactionId,
-			remarks: requestPayload.remarks,
-			accountNumber: requestPayload.accountNumber
-		}, {
-			attempts: 3,
-			backoff: {
-				type: "exponential",
-				delay: 10000
-			}
-		});
+		if(!requestPayload.split){
+			const transactionQueue = TXN_QUEUE_MAP[requestPayload.transactionType];
+			await transactionQueue.add(`execute-${requestPayload.transactionType}`, {
+				requestID: requestID,
+				destination: requestPayload.receiver,
+				amount: requestPayload.amount,
+				transactionId: transactionId,
+				remarks: requestPayload.remarks,
+				accountNumber: requestPayload.accountNumber
+			}, {
+				attempts: 3,
+				backoff: {
+					type: "exponential",
+					delay: 10000
+				}
+			});
+		} else {
+			const jobs = createJobs(data);
+			await createFlow(data, jobs);
+		}
 
 
 		return responsePayload;

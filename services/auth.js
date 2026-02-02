@@ -16,6 +16,10 @@ const TXN_CREDS_MAP = {
 	"STK": {
 		username: process.env.STK_USERNAME,
 		password: process.env.STK_PASSWORD
+	},
+	"STK_STATUS_CHECK": {
+		username: process.env.STK_USERNAME,
+		password: process.env.STK_PASSWORD
 	}
 }
 const getAuthToken = (transactionType) => {

@@ -14,22 +14,24 @@ const kenyanPhoneNumberSchema = z.string()
 const splitMembers = z.array(z.object({
 	phone: kenyanPhoneNumberSchema,
 	amount: z.coerce.number()
-});
+})
+);
 
 const clientTransactionRequestSchema = z.object({
 	transactionId: z.string(),
 	sourcePaybill: z.literal(STKShortcode).or(z.literal(BBGShortcode)).or(z.literal(BPBShortcode)).or(z.literal(B2CShortcode)),
 	receiver: z.union([ z.string().min(6), kenyanPhoneNumberSchema ]),
 	expectedName: z.string().nullish(),
-	transactionType: z.enum(["B2C", "BBG", "BPB", "STATUS_CHECK", "STK", "STK_STATUS_CHECK", "SPLIT_B2C", "SPLIT_BBG", "SPLIT_BPB"]),
+	transactionType: z.enum(["B2C", "BBG", "BPB", "STATUS_CHECK", "STK", "STK_STATUS_CHECK"]),
 	amount: z.coerce.number(),
 	callbackUrl: z.string().url(),
 	remarks: z.string(),
 	accountNumber: z.string(),
+	split: z.boolean(),
 	splitMembers: splitMembers.nullish()
 }).refine(
 	(data) => {
-		if(data.transactionType === "SPLIT_B2C" || data.transactionType === "SPLIT_BBG" || data.transactionType === "SPLIT_BPB"){
+		if(data.split === true){
 			return data.splitMembers && data.splitMembers.length > 0;
 		}
 		return true;

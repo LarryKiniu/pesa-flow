@@ -72,7 +72,7 @@ const stkConfirm = (token, checkoutRequestId) => {
 	})
 	.then( response => {
 		return {
-			transactionId: checkoutRequestId,
+			CheckoutRequestID: checkoutRequestId,
 			requestPayload: record,
 			responsePayload: response.data
 		}
@@ -208,7 +208,7 @@ const transactionStatus = (token, transactionId, originalConversationId) => {
 		"TransactionID": transactionId,
 		"OriginalConversationID": originalConversationId,
 		"PartyA": process.env.TXN_STATUS_SHORT_CODE,
-		"IdentifierType": process.env.TXN_STATUS_IDENTIFIER_TYPE
+		"IdentifierType": process.env.TXN_STATUS_IDENTIFIER_TYPE,
 		"Remarks": "OK",
 		"QueueTimeOutURL": process.env.TXN_STATUS_TIMEOUT_URL,
 		"ResultURL": process.env.TXN_STATUS_RESULTS_URL,

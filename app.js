@@ -19,6 +19,10 @@ const stkQueue = new Queue("stk-queue", { connection: redisConnection });
 const statusQueue = new Queue("status-queue", { connection: redisConnection });
 const stkStatusQueue = new Queue("stk-status-queue", { connection: redisConnection });
 const callbackQueue = new Queue("callback-queue", { connection: redisConnection });
+const splitTxnQueue = new Queue("split-txn-queue", { connection: redisConnection });
+const splitStkRequestQueue = new Queue("split-stk-request-queue", { connection: redisConnection });
+const splitStkStatusQueue = new Queue("split-stk-status-queue", { connection: redisConnection });
+const splitB2mQueue = new Queue("split-b2m-queue", { connection: redisConnection });
 
 // Setup bull board
 const serverAdapter = new ExpressAdapter();
@@ -31,7 +35,11 @@ createBullBoard({
 		new BullMQAdapter(stkQueue),
 		new BullMQAdapter(statusQueue),
 		new BullMQAdapter(stkStatusQueue),
-		new BullMQAdapter(callbackQueue)
+		new BullMQAdapter(callbackQueue),
+		new BullMQAdapter(splitTxnQueue),
+		new BullMQAdapter(splitStkRequestQueue),
+		new BullMQAdapter(splitStkStatusQueue),
+		new BullMQAdapter(splitB2mQueue)
 	],
 	serverAdapter: serverAdapter
 });

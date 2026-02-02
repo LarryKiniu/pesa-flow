@@ -33,7 +33,7 @@ const worker = new Worker("stk-status-queue", async (job) => {
 		const originalClientRequest = await findClientRequest(requestID);
 		const { CheckoutRequestID } = originalDarajaRequest.responsePayload;
 		const token = await authenticate("STK_STATUS_CHECK");
-		const stkConfirm_response = await stkConfirm(CheckoutRequestID);
+		const stkConfirm_response = await stkConfirm(token, CheckoutRequestID);
 		const status = Number(stkConfirm_response.ResultCode) === 0 ? "SUCCESS" : "FAILED"
 		// Save the stk status check response in DB
 		const darajaRequest = new DarajaRequest({
