@@ -5,6 +5,7 @@ const bbgCallback = require("../../controllers/bbgCallback");
 const bpbCallback = require("../../controllers/bpbCallback");
 const b2cCallback = require("../../controllers/b2cCallback");
 const txnStatusCallback = require("../../controllers/txnStatusCallback");
+const topupCallback = require("../../controllers/topupCallback");
 
 const router = express.Router();
 
@@ -14,5 +15,6 @@ router.post("/bbg_results", bbgCallback);
 router.post("/bpb_results", bpbCallback);
 router.post("/b2c_results", b2cCallback);
 router.post("/txn_status_results", txnStatusCallback);
+router.post("/ipn", topupCallback);
 
 module.exports = router;
