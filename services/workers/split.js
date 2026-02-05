@@ -206,6 +206,7 @@ const splitB2mWorker = new Worker("split-b2m-queue", async (job, token) => {
 									requestPayload.remarks,
 									requestPayload.accountNumber
 								);
+								console.log(response);
 								results.b2mResponse = response;
 								// Save the bbg response in DB
 								const darajaRequest = new DarajaRequest({

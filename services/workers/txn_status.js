@@ -19,13 +19,15 @@ const worker = new Worker("status-queue", async (job) => {
 	logger.info(`Job ${job.id} for Transaction Status started processing`);
 	const { requestID, transactionId } = job.data;
 	try {
-		const token = await authenticate("STATUS_CHECK");
 		const originalDarajaRequest = await findDarajaRequest(transactionId);
+		const { requestType } = originalDarajaRequest;
 		const { OriginatorConversationID } = originalDarajaRequest.responsePayload;
+		const token = await authenticate(requestType === "B2C" ? "B2C_STATUS_CHECK" : "STATUS_CHECK");
 		const status_response = await transactionStatus(
 			token,
 			transactionId,
-			OriginatorConversationID
+			OriginatorConversationID,
+			requestType
 		);
 	
 		// Save the bbg response in DB

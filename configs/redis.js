@@ -1,10 +1,10 @@
 const Redis = require("ioredis");
-const dotenv = require("@dotenvx/dotenvx");
-const path = require("path");
+//const dotenv = require("@dotenvx/dotenvx");
+//const path = require("path");
 
-const env = process.env.NODE_ENV || "development";
-const envPath = path.resolve(process.cwd(), `.env.${env}`);
-dotenv.config({ path: envPath });
+//const env = process.env.NODE_ENV || "development";
+//const envPath = path.resolve(process.cwd(), `.env.${env}`);
+//dotenv.config({ path: envPath });
 
 const redisConnection = new Redis({
 	port: process.env.REDIS_PORT,

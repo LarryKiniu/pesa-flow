@@ -96,7 +96,7 @@ const bbgRequest = (token, destination, amount, transactionId, remarks, accountN
 		"AccountReference": accountNumber,
 		"Requester": "",
 		"Remarks": remarks,
-		"QueueTimeOutURL": process.env.BBG_QueueTimeoutURL,
+		"QueueTimeOutURL": process.env.BBG_QUEUETIMEOUTURL,
 		"ResultURL": process.env.BBG_RESULTS_URL
 	}
 
@@ -135,7 +135,7 @@ const bpbRequest = (token, destination, amount, transactionId, remarks, accountN
 		"AccountReference": accountNumber,
 		"Requester": "",
 		"Remarks": remarks,
-		"QueueTimeOutURL": process.env.BPB_QueueTimeoutURL,
+		"QueueTimeOutURL": process.env.BPB_QUEUETIMEOUTURL,
 		"ResultURL": process.env.BPB_RESULTS_URL
 	}
 
@@ -149,7 +149,6 @@ const bpbRequest = (token, destination, amount, transactionId, remarks, accountN
 		data: record
 	})
 	.then( response => {
-		console.log(response);
 		return {
 			transactionId,
 			requestPayload: record,
@@ -157,7 +156,6 @@ const bpbRequest = (token, destination, amount, transactionId, remarks, accountN
 		}
 	})
 	.catch( error => {
-		console.error(error);
 		logger.error(error.message);
 	})
 }
@@ -165,7 +163,7 @@ const bpbRequest = (token, destination, amount, transactionId, remarks, accountN
 const b2cRequest = (token, destination, amount, transactionId, remarks, accountNumber) => {
 	let credentials = encryptPassword(process.env.B2C_MPESA_PWD, process.env.B2C_CERT_PATH);
 	let record = {
-		"OriginatorConversationID": transactioId,
+		"OriginatorConversationID": transactionId,
 		"Initiator": process.env.B2C_INITIATOR,
 		"SecurityCredential": credentials,
 		"CommandID": process.env.B2C_COMMAND_ID,
@@ -199,18 +197,21 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 	})
 }
 
-const transactionStatus = (token, transactionId, originalConversationId) => {
-	let credentials = encryptPassword(process.env.TXN_STATUS_MPESA_PWD, process.env.TXN_STATUS_CERT_PATH);
+const transactionStatus = (token, transactionId, originalConversationId, originalTransactionType) => {
+	let mpesaPwd = originalTransactionType === "B2C" ? process.env.B2C_MPESA_PWD : process.env.TXN_STATUS_MPESA_PWD;
+	let initiator = originalTransactionType === "B2C" ? process.env.B2C_INITIATOR : process.env.TXN_STATUS_INITIATOR;
+	let partyA = originalTransactionType === "B2C" ? process.env.B2C_SHORT_CODE : process.env.TXN_STATUS_SHORT_CODE;
+	let credentials = encryptPassword(mpesaPwd, process.env.TXN_STATUS_CERT_PATH);
 	let record = {
-		"Initiator": process.env.TXN_STATUS_INITIATOR,
+		"Initiator": initiator,
 		"SecurityCredential": credentials,
 		"CommandID": process.env.TXN_STATUS_COMMAND_ID,
 		"TransactionID": transactionId,
 		"OriginalConversationID": originalConversationId,
-		"PartyA": process.env.TXN_STATUS_SHORT_CODE,
+		"PartyA": partyA,
 		"IdentifierType": process.env.TXN_STATUS_IDENTIFIER_TYPE,
 		"Remarks": "OK",
-		"QueueTimeOutURL": process.env.TXN_STATUS_TIMEOUT_URL,
+		"QueueTimeOutURL": process.env.TXN_STATUS_TIMEOUTURL,
 		"ResultURL": process.env.TXN_STATUS_RESULTS_URL,
 		"Occassion": "OK"
 	}

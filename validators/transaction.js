@@ -27,7 +27,7 @@ const clientTransactionRequestSchema = z.object({
 	callbackUrl: z.string().url(),
 	remarks: z.string(),
 	accountNumber: z.string(),
-	split: z.boolean(),
+	split: z.boolean().optional(),
 	splitMembers: splitMembers.nullish()
 }).refine(
 	(data) => {

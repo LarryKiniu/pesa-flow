@@ -20,6 +20,18 @@ const TXN_CREDS_MAP = {
 	"STK_STATUS_CHECK": {
 		username: process.env.STK_USERNAME,
 		password: process.env.STK_PASSWORD
+	},
+	"B2C": {
+		username: process.env.B2C_USERNAME,
+		password: process.env.B2C_PASSWORD
+	},
+	"STATUS_CHECK": {
+		username: process.env.BBG_USERNAME,
+		password: process.env.BBG_PASSWORD
+	},
+	"B2C_STATUS_CHECK": {
+		username: process.env.B2C_USERNAME,
+		password: process.env.B2C_PASSWORD
 	}
 }
 const getAuthToken = (transactionType) => {
