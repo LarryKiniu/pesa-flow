@@ -68,9 +68,9 @@ const handleBbgResponse = async (req, res, next) => {
 		const darajaResult = await saveDarajaResult(originalClientRequest, darajaRequest, req.body);
 		let splitResult;
 		let splitMembers;
-		if (originalClientRequest.split) {
+		if (originalClientRequest.requestPayload.split) {
 			splitResult = await findSplitResult(darajaRequest.requestID);
-			splitMembers = originalClientReques.splitMembers.map( contact => {
+			splitMembers = originalClientReques.requestPayload.splitMembers.map( contact => {
 				const matchingStk = splitResult.stk.find( stk => stk.phone === contact.phone );
 				return {
 					...contact,
@@ -85,10 +85,10 @@ const handleBbgResponse = async (req, res, next) => {
 			connectorId: originalClientRequest.responsePayload.connectorId,
 			transactionStatus: darajaResult.status,
 			mpesaTransactionId: darajaResult.mpesaTransactionId,
-			...(originalClientRequest.split && { split: true }),
-			...(originalClientRequest.split && { splitMembers: splitMembers }),
-			...(originalClientRequest.split && { amountExpected: splitResult.amountExpected }),
-			...(originalClientRequest.split && { amountSettled: splitResult.amountSettled }),
+			...(originalClientRequest.requestPayload.split && { split: true }),
+			...(originalClientRequest.requestPayload.split && { splitMembers: splitMembers }),
+			...(originalClientRequest.requestPayload.split && { amountExpected: splitResult.amountExpected }),
+			...(originalClientRequest.requestPayload.split && { amountSettled: splitResult.amountSettled }),
 			additionalInfo: {
 				result: req.body.Result
 			}
