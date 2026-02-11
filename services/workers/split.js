@@ -6,6 +6,7 @@ const authenticate = require("../auth");
 const connectDB = require("../../repository/db");
 const ClientRequest = require("../../repository/models/clientRequestModel");
 const DarajaRequest = require("../../repository/models/darajaRequestModel");
+const SplitResult = require("../../repository/models/splitResultModel");
 connectDB().catch( error => logger.error(error.message));
 
 const TXN_MAP = {
@@ -229,7 +230,8 @@ const splitB2mWorker = new Worker("split-b2m-queue", async (job, token) => {
 								logger.info("STK requests were unsuccessful and the amount to send to merchant is 0");
 							}
 							await job.updateData({
-								step: "finish"
+								step: "finish",
+								...job.data
 							});
 							step = "finish";
 							return results;
@@ -275,8 +277,16 @@ splitB2mWorker.on("failed", (job, error) => {
 
 const splitTxnWorker = new Worker("split-txn-queue", async (job) => {
 	logger.info(`Job ${job.id} for Split transaction started processing`);
+	const { requestID, transactionId } = job.data
 	try{
-		await job.getChildrenValues();
+		const splitTransaction = await job.getChildrenValues();
+		const splitResult = new SplitResult({
+			requestID: requestID,
+			transactionId: transactionId,
+			...splitTransaction
+		})
+		await splitResult.save();
+		return splitTransaction;
 	} catch ( error ) {
 		logger.error(`Split transaction request failed with error: ${error.message}`);
 		throw error;

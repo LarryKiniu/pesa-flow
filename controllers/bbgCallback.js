@@ -5,6 +5,7 @@ const { validateBbgCallback } = require("../validators/bbgCallback");
 const ClientRequest = require("../repository/models/clientRequestModel");
 const DarajaRequest = require("../repository/models/darajaRequestModel");
 const DarajaResult = require("../repository/models/darajaResultModel");
+const SplitResult = require("../repository/models/splitResultModel");
 
 const saveClientRequest = async (data) => {
 	const clientRequest = new ClientRequest(data);
@@ -21,6 +22,12 @@ const findDarajaRequest = async ( OriginatorConversationID, ConversationID ) => 
 const findClientRequest = async ( requestID ) => {
 	return await ClientRequest.findOne({
 		"requestID": requestID
+	});
+}
+
+const findSplitResult = async ( requestID ) => {
+	return await SplitResult.dinfOne({
+		"requesID": requestID
 	});
 }
 
@@ -59,6 +66,18 @@ const handleBbgResponse = async (req, res, next) => {
 		const originalClientRequest = await findClientRequest(darajaRequest.requestID);
 		const { callbackUrl } = originalClientRequest.requestPayload;
 		const darajaResult = await saveDarajaResult(originalClientRequest, darajaRequest, req.body);
+		let splitResult;
+		let splitMembers;
+		if (originalClientRequest.split) {
+			splitResult = await findSplitResult(darajaRequest.requestID);
+			splitMembers = originalClientReques.splitMembers.map( contact => {
+				const matchingStk = splitResult.stk.find( stk => stk.phone === contact.phone );
+				return {
+					...contact,
+					status: matchingStk.status
+				}
+			});
+		}
 
 		let record = {
 			callbackUrl: callbackUrl,
@@ -66,6 +85,10 @@ const handleBbgResponse = async (req, res, next) => {
 			connectorId: originalClientRequest.responsePayload.connectorId,
 			transactionStatus: darajaResult.status,
 			mpesaTransactionId: darajaResult.mpesaTransactionId,
+			...(originalClientRequest.split && { split: true }),
+			...(originalClientRequest.split && { splitMembers: splitMembers }),
+			...(originalClientRequest.split && { amountExpected: splitResult.amountExpected }),
+			...(originalClientRequest.split && { amountSettled: splitResult.amountSettled }),
 			additionalInfo: {
 				result: req.body.Result
 			}
