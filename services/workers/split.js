@@ -277,9 +277,10 @@ splitB2mWorker.on("failed", (job, error) => {
 
 const splitTxnWorker = new Worker("split-txn-queue", async (job) => {
 	logger.info(`Job ${job.id} for Split transaction started processing`);
-	const { requestID, transactionId } = job.data
+	const { requestID, transactionId } = job.data;
 	try{
-		const splitTransaction = await job.getChildrenValues();
+		const childJobs = await job.getChildrenValues();
+		const splitTransaction = Object.values(childJobs)[0];
 		const splitResult = new SplitResult({
 			requestID: requestID,
 			transactionId: transactionId,
