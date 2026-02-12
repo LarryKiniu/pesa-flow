@@ -26,8 +26,8 @@ const findClientRequest = async ( requestID ) => {
 }
 
 const findSplitResult = async ( requestID ) => {
-	return await SplitResult.dinfOne({
-		"requesID": requestID
+	return await SplitResult.findOne({
+		"requestID": requestID
 	});
 }
 

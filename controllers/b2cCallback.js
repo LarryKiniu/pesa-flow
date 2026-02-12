@@ -26,8 +26,8 @@ const findClientRequest = async ( requestID ) => {
 }
 
 const findSplitResult = async ( requestID ) => {
-	return await SplitResult.dinfOne({
-		"requesID": requestID
+	return await SplitResult.findOne({
+		"requestID": requestID
 	});
 }
 
@@ -39,7 +39,7 @@ const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 		requestID: clientRequest.requestID,
 		transactionId: clientRequest.requestPayload.transactionId,
 		transactionType: clientRequest.requestPayload.transactionType,
-		amount: amountObject.Value,
+		amount: amountObject.Value ?? clientRequest.requestPayload.amount,
 		mpesaTransactionId: darajaResult.Result.TransactionID,
 		status: status,
 		remarks: clientRequest.requestPayload.remarks,
