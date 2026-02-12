@@ -71,7 +71,7 @@ const handleB2cResponse = async (req, res, next) => {
 		let splitMembers;
 		if (originalClientRequest.requestPayload.split) {
 			splitResult = await findSplitResult(darajaRequest.requestID);
-			splitMembers = originalClientReques.requestPayload.splitMembers.map( contact => {
+			splitMembers = originalClientRequest.requestPayload.splitMembers.map( contact => {
 				const matchingStk = splitResult.stk.find( stk => stk.phone === contact.phone );
 				return {
 					...contact,
