@@ -33,7 +33,7 @@ const findSplitResult = async ( requestID ) => {
 
 const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 	const { ResultParameter } = darajaResult.Result.ResultParameters;
-	const amountObject = ResultParameter.filter( obj => obj.Name === "Amount" )[0];
+	const amountObject = ResultParameter.filter( obj => obj.Key === "Amount" )[0];
 	const status = Number(darajaResult.Result.ResultCode) === 0 ? "SUCCESS" : "FAILED";
 	let record = {
 		requestID: clientRequest.requestID,
@@ -64,6 +64,7 @@ const handleBbgResponse = async (req, res, next) => {
 		const { OriginatorConversationID, ConversationID } = req.body.Result;
 		const darajaRequest = await findDarajaRequest(OriginatorConversationID, ConversationID);
 		const originalClientRequest = await findClientRequest(darajaRequest.requestID);
+		console.log(JSON.stringify(originalClientRequest, null, 2));
 		const { callbackUrl } = originalClientRequest.requestPayload;
 		const darajaResult = await saveDarajaResult(originalClientRequest, darajaRequest, req.body);
 		let splitResult;

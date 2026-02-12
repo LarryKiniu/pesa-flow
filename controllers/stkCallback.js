@@ -72,7 +72,9 @@ const handleStkResponse = async (req, res, next) => {
 			}
 		}
 
-		await sendCallback(record);
+		if(!originalClientRequest.requestPayload.split){
+			await sendCallback(record);
+		}
 
 		const requestID = nanoid();
 
