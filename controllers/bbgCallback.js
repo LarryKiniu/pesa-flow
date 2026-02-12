@@ -39,7 +39,7 @@ const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 		requestID: clientRequest.requestID,
 		transactionId: clientRequest.requestPayload.transactionId,
 		transactionType: clientRequest.requestPayload.transactionType,
-		amount: amountObject.Value,
+		amount: amountObject.Value ?? clientRequest.requestPayload.amount,
 		mpesaTransactionId: darajaResult.Result.TransactionID,
 		status: status,
 		remarks: clientRequest.requestPayload.remarks,
@@ -64,7 +64,6 @@ const handleBbgResponse = async (req, res, next) => {
 		const { OriginatorConversationID, ConversationID } = req.body.Result;
 		const darajaRequest = await findDarajaRequest(OriginatorConversationID, ConversationID);
 		const originalClientRequest = await findClientRequest(darajaRequest.requestID);
-		console.log(JSON.stringify(originalClientRequest, null, 2));
 		const { callbackUrl } = originalClientRequest.requestPayload;
 		const darajaResult = await saveDarajaResult(originalClientRequest, darajaRequest, req.body);
 		let splitResult;
