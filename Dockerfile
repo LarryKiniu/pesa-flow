@@ -22,21 +22,27 @@ FROM node:20-alpine AS production
 # Install Doppler CLI (official one-liner for Alpine)
 RUN wget -q -t3 'https://packages.doppler.com/public/cli/rsa.8004D9FF50437357.key' -O /etc/apk/keys/cli@doppler-8004D9FF50437357.rsa.pub && \
     echo 'https://packages.doppler.com/public/cli/alpine/any-version/main' | tee -a /etc/apk/repositories && \
-    apk add doppler
+    apk add --no-cache doppler
 # Set node environment
 ENV NODE_ENV=production
 
 # Create non-root user for better security
 RUN addgroup -g 1001 nodejs && \
-    adduser -S -D -H -u 1001 -G nodejs nodeuser
+    adduser -S -D -u 1001 -G nodejs nodeuser
 
 WORKDIR /app
+
+# Doppler: use writable dir
+ENV DOPPLER_CONFIG_DIR=/tmp/.doppler
+ENV HOME=/tmp
+
+# Create doppler config dir and make it writable for non-root user
+RUN mkdir -p /tmp/.doppler && chown -R nodeuser:nodejs /tmp/.doppler
 
 # Copy only what's needed from the builder
 COPY --from=builder --chown=nodeuser:nodejs /app/package*.json ./
 COPY --from=builder --chown=nodeuser:nodejs /app/node_modules ./node_modules
-
-COPY . .
+COPY --chown=nodeuser:nodejs . .
 
 # Use non-root user
 USER nodeuser

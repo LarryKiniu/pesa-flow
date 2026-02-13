@@ -1,0 +1,136 @@
+stages:
+  - build
+  - docker
+  - deploy
+
+# # Use this rules for mannual run while debugging
+# workflow:
+#   rules:
+#     - if: '$CI_PIPELINE_SOURCE == "web"'
+#       when: always
+#     - when: never
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "web"'
+      when: always
+    - if: '$CI_COMMIT_BRANCH =~ /^(develop|uat)$/'
+      when: always
+    - when: never
+
+.rule_develop: &rule_develop
+  if: '$CI_COMMIT_BRANCH == "develop"'
+  when: on_success
+  variables:
+    SWR_ORG: "sdk"
+    SWR_REGISTRY_CI: "${SWR_REGISTRY}"
+    SWR_USER_CI: "${SWR_USER}"
+    SWR_PASSWORD_CI: "${SWR_PASSWORD}"
+
+.rule_uat: &rule_uat
+  if: '$CI_COMMIT_BRANCH == "uat"'
+  when: on_success
+  variables:
+    SWR_ORG: "payless"
+    SWR_REGISTRY_CI: "${SWR_REGISTRY_PREPROD}"
+    SWR_USER_CI: "${SWR_USER_PREPROD}"
+    SWR_PASSWORD_CI: "${SWR_PASSWORD_PREPROD}"
+
+.rule_main: &rule_main
+  if: '$CI_COMMIT_BRANCH == "main"'
+  when: on_success
+  variables:
+    SWR_ORG: "payless"
+    SWR_REGISTRY_CI: "${SWR_REGISTRY_PREPROD}"
+    SWR_USER_CI: "${SWR_USER_PREPROD}"
+    SWR_PASSWORD_CI: "${SWR_PASSWORD_PREPROD}"
+
+variables:
+  APP_NAME: 'mpesa-gateway'
+
+
+docker:build-and-push:
+  stage: docker
+  rules:
+    - *rule_develop
+    - *rule_uat
+    - *rule_main
+  image: docker:25
+  services:
+    - name: docker:25-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_DRIVER: overlay2
+    DOCKER_BUILDKIT: "1"
+    IMAGE_NAME: "${SWR_REGISTRY_CI}/${SWR_ORG}/${CI_COMMIT_BRANCH}/${APP_NAME}"
+    # IMAGE_NAME: "${SWR_REGISTRY_CI}/${SWR_ORG}/main/${APP_NAME}"
+  before_script:
+    - echo "swr registy - ${SWR_REGISTRY_CI}"
+    - echo "swr user - ${SWR_USER_CI}"
+    - echo "swr password - ${SWR_PASSWORD_CI}"
+
+    - docker login -u "${SWR_USER_CI}" -p "${SWR_PASSWORD_CI}" "${SWR_REGISTRY_CI}"
+
+  script:
+    - docker build -t "${IMAGE_NAME}:${CI_COMMIT_SHORT_SHA}" .
+    - docker tag "${IMAGE_NAME}:${CI_COMMIT_SHORT_SHA}" "${IMAGE_NAME}:latest"
+    - docker push "${IMAGE_NAME}:${CI_COMMIT_SHORT_SHA}"
+    - docker push "${IMAGE_NAME}:latest"
+  artifacts:
+    expire_in: 1h
+
+
+deploy:prod:
+  stage: deploy
+  image: alpine:3.20
+  needs: ["docker:build-and-push"]
+  rules:
+    - *rule_main
+  variables:
+    APISERVER_IP: 10.40.11.104
+    JUMP_USER: ci-deployer-prod
+    JUMP_HOST: 203.123.86.146
+    DEPLOYMENT_NAME: mpesa-gateway
+    CONTAINER_NAME: mpesa-gateway
+    IMAGE: ${SWR_REGISTRY_CI}/${SWR_ORG}/${CI_COMMIT_BRANCH}/${APP_NAME}
+    # IMAGE: ${SWR_REGISTRY_CI}/${SWR_ORG}/main/${APP_NAME}
+    TAG: ${CI_COMMIT_SHORT_SHA}
+  before_script:
+    - apk add --no-cache kubectl openssh-client iproute2
+    # ssh keys
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY_JUMP_HOST" | base64 -d | tr -d '\r' > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - printf "Host *\n  StrictHostKeyChecking no\n  UserKnownHostsFile=/dev/null\n" > ~/.ssh/config
+    # kubeconfig
+    - echo "$KUBECONFIG_PREPROD" | base64 -d | tr -d '\r' > kubeconfig
+    - export KUBECONFIG="$CI_PROJECT_DIR/kubeconfig"
+    # ssh-tunnel 
+    - |
+      ssh -fN -M -S /tmp/ci-ssh-sock \
+        -L 16443:${APISERVER_IP}:5443 \
+        ${JUMP_USER}@${JUMP_HOST}
+      sleep 2
+      (ss -lnt | grep -q ":16443") || (echo "Tunnel failed" && exit 1)
+  script:
+    # applying new image tag
+    - |
+      echo "Set image: ${DEPLOYMENT_NAME} ${CONTAINER_NAME}=${IMAGE}:${TAG}"
+      kubectl -n payless set image deploy/${DEPLOYMENT_NAME} ${CONTAINER_NAME}=${IMAGE}:${TAG}
+
+      echo "Wait rollout..."
+      kubectl -n payless rollout status deploy/${DEPLOYMENT_NAME} --timeout=180s
+
+      echo "Show pods"
+      kubectl -n payless get pods -o wide
+  after_script:
+    # closing ssh-tunnel
+    - |
+      if ssh -S /tmp/ci-ssh-sock -O check ${JUMP_USER}@${JUMP_HOST} 2>/dev/null; then
+        ssh -S /tmp/ci-ssh-sock -O exit ${JUMP_USER}@${JUMP_HOST}
+        echo "SSH tunnel closed."
+      else
+        echo "No active SSH master; nothing to close."
+      fi
+
