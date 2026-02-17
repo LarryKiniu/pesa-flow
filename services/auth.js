@@ -1,9 +1,7 @@
 const axios = require("axios");
-const Redis = require("ioredis");
-const redisConfig = require("../configs/redis");
+const redisConnection = require("../configs/redis");
 const logger = require("../configs/logger");
 
-const redisConnection = new Redis(redisConfig);
 const TXN_CREDS_MAP = {
 	"BBG": {
 		username: process.env.BBG_USERNAME,
