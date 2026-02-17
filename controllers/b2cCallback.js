@@ -39,7 +39,7 @@ const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 		requestID: clientRequest.requestID,
 		transactionId: clientRequest.requestPayload.transactionId,
 		transactionType: clientRequest.requestPayload.transactionType,
-		amount: amountObject.Value ?? clientRequest.requestPayload.amount,
+		amount: amountObject && amountObject.Value ? amountObject.Value : clientRequest.requestPayload.amount,
 		mpesaTransactionId: darajaResult.Result.TransactionID,
 		status: status,
 		remarks: clientRequest.requestPayload.remarks,
