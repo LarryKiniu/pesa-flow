@@ -83,3 +83,8 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 		throw error;
 	});
 }
+
+module.exports = {
+	stkRequest,
+	b2cRequest
+}
