@@ -12,8 +12,8 @@ const bpbQueue = new Queue("bpb-queue", { connection: redisConnection });
 const stkQueue = new Queue("stk-queue", { connection: redisConnection });
 const statusQueue = new Queue("status-queue", { connection: redisConnection });
 const stkStatusQueue = new Queue("stk-status-queue", { connection: redisConnection });
-const airtelStkQueue = new Queue("airtel-stk-queue", { connection: redisConnection });
-const airtelB2CQueue = new Queue("airtel-b2c-queue", { connectin: redisConnection });
+const airtelMoneyStkQueue = new Queue("airtel-money-stk-queue", { connection: redisConnection });
+const airtelMoneyB2CQueue = new Queue("airtel-money-b2c-queue", { connectin: redisConnection });
 
 const TXN_QUEUE_MAP = {
 	"STK": stkQueue,
@@ -24,9 +24,9 @@ const TXN_QUEUE_MAP = {
 	"STK_STATUS_CHECK": stkStatusQueue
 }
 
-const AIRTEL_TXN_QUEUE_MAP = {
-	"STK": airtelStkQueue,
-	"B2C": airtelB2CQueue
+const AIRTEL_MONEY_TXN_QUEUE_MAP = {
+	"STK": airtelMoneyStkQueue,
+	"B2C": airtelMoneyB2CQueue
 }
 
 const saveClientRequest = async (data) => {
@@ -53,7 +53,7 @@ const executeTransaction = async (data) => {
 		});
 		if(!requestPayload.split){
 			const mno = getKenyanOperator(requestPayload.receiver);
-			const transactionQueue = mno === "Airtel" ? AIRTEL_TXN_QUEUE_MAP[requestPayload.transactionType] : TXN_QUEUE_MAP[requestPayload.transactionType];
+			const transactionQueue = mno === "Airtel" ? AIRTEL_MONEY_TXN_QUEUE_MAP[requestPayload.transactionType] : TXN_QUEUE_MAP[requestPayload.transactionType];
 			await transactionQueue.add(`execute-${requestPayload.transactionType}`, {
 				requestID: requestID,
 				destination: requestPayload.receiver,

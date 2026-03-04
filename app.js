@@ -23,6 +23,8 @@ const splitTxnQueue = new Queue("split-txn-queue", { connection: redisConnection
 const splitStkRequestQueue = new Queue("split-stk-request-queue", { connection: redisConnection });
 const splitStkStatusQueue = new Queue("split-stk-status-queue", { connection: redisConnection });
 const splitB2mQueue = new Queue("split-b2m-queue", { connection: redisConnection });
+const airtelMoneyStkQueue = new Queue("airtel-money-stk-queue", { connection: redisConnection });
+const airtelMoneyB2CQueue = new Queue("airtel-money-b2c-queue", { connection: redisConnection });
 
 // Setup bull board
 const serverAdapter = new ExpressAdapter();
@@ -39,7 +41,9 @@ createBullBoard({
 		new BullMQAdapter(splitTxnQueue),
 		new BullMQAdapter(splitStkRequestQueue),
 		new BullMQAdapter(splitStkStatusQueue),
-		new BullMQAdapter(splitB2mQueue)
+		new BullMQAdapter(splitB2mQueue),
+		new BullMQAdapater(airtelMoneyStkQueue),
+		new BullMQAdapter(airtelMoneyB2CQueue)
 	],
 	serverAdapter: serverAdapter
 });

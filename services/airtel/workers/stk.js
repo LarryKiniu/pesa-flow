@@ -9,7 +9,7 @@ const AirtelMoneyRequest = require("../../../repository/models/airtelMoneyReques
 
 connectDB().catch( error => logger.error(error.message));
 
-const worker = new Worker("airtel-stk-queue", async (job) => {
+const worker = new Worker("airtel-money-stk-queue", async (job) => {
 	logger.info(`Job ${job.id} for Airtel Money STK started processing`);
 	const { requestID, destination, amount, transactionId, remarks, accountNumber } = job.data;
 	try {
@@ -35,7 +35,7 @@ const worker = new Worker("airtel-stk-queue", async (job) => {
 		// return results for logging
 		return stk_response.responsePayload;
 	} catch ( error ) {
-		logger.error(`Airtel STK request failed with error: ${error.message}`);
+		logger.error(`Airtel Money STK request failed with error: ${error.message}`);
 		throw error;
 	}
 }, {
@@ -43,17 +43,17 @@ const worker = new Worker("airtel-stk-queue", async (job) => {
 });
 
 worker.on("ready", () => {
-	logger.info("[airtel-stk-request-worker] ready!");
+	logger.info("[airtel-money-stk-request-worker] ready!");
 });
 
 worker.on("error", (error) => {
-	logger.error(`[airtel-stk-request-worker] error: ${error.message}`);
+	logger.error(`[airtel-money-stk-request-worker] error: ${error.message}`);
 });
 
 worker.on("completed", (job, result) => {
-	logger.info(`[airtel-stk-request-worker] completed job ${job.id}`);
+	logger.info(`[airtel-money-stk-request-worker] completed job ${job.id}`);
 });
 
 worker.on("failed", (job, error) => {
-	logger.error(`[airtel-stk-request-worker] failed for job ${job.id} with error: ${error.message}`);
+	logger.error(`[airtel-money-stk-request-worker] failed for job ${job.id} with error: ${error.message}`);
 });

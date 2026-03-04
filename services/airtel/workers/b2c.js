@@ -36,8 +36,8 @@ const saveAirtelMoneyResult = async (clientRequest, airtelMoneyRequest, airtelMo
 	return airtelMoneyRes;
 }
 
-const worker = new Worker("airtel-b2c-queue", async (job) => {
-	logger.info(`Job ${job.id} for Airtel B2C started processing`);
+const worker = new Worker("airtel-money-b2c-queue", async (job) => {
+	logger.info(`Job ${job.id} for Airtel Money B2C started processing`);
 	const { requestID, destination, amount, transactionId, remarks, accountNumber } = job.data;
 	try {
 		const token = await authenticate();
@@ -78,7 +78,7 @@ const worker = new Worker("airtel-b2c-queue", async (job) => {
 		// return results for logging
 		return b2c_response.responsePayload;
 	} catch ( error ) {
-		logger.error(`Airtel B2C request failed with error: ${error.message}`);
+		logger.error(`Airtel Money B2C request failed with error: ${error.message}`);
 		throw error;
 	}
 }, {
@@ -86,17 +86,17 @@ const worker = new Worker("airtel-b2c-queue", async (job) => {
 });
 
 worker.on("ready", () => {
-	logger.info("[airtel-b2c-request-worker] ready!");
+	logger.info("[airtel-money-b2c-request-worker] ready!");
 });
 
 worker.on("error", (error) => {
-	logger.error(`[airtel-b2c-request-worker] error: ${error.message}`);
+	logger.error(`[airtel-money-b2c-request-worker] error: ${error.message}`);
 });
 
 worker.on("completed", (job, result) => {
-	logger.info(`[airtel-b2c-request-worker] completed job ${job.id}`);
+	logger.info(`[airtel-money-b2c-request-worker] completed job ${job.id}`);
 });
 
 worker.on("failed", (job, error) => {
-	logger.error(`[airtel-b2c-request-worker] failed for job ${job.id} with error: ${error.message}`);
+	logger.error(`[airtel-money-b2c-request-worker] failed for job ${job.id} with error: ${error.message}`);
 });
