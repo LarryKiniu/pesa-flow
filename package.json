@@ -4,7 +4,7 @@
   "description": "Gateway to mpesa daraja APIs for sdk finance backend",
   "main": "index.js",
   "scripts": {
-    "start": "concurrently --kill-others-on-fail \"npm run server\" \"npm run stk-worker\" \"npm run callback-worker\" \"npm run bbg-worker\" \"npm run bpb-worker\" \"npm run b2c-worker\" \"npm run stk-status-worker\" \"npm run txn-status-worker\" \"npm run split-worker\"",
+    "start": "concurrently --kill-others-on-fail \"npm run server\" \"npm run stk-worker\" \"npm run callback-worker\" \"npm run bbg-worker\" \"npm run bpb-worker\" \"npm run b2c-worker\" \"npm run stk-status-worker\" \"npm run txn-status-worker\" \"npm run split-worker\" \"npm run airtel-money-stk-worker\" \"npm run airtel-money-b2c-worker\"",
     "server": "node server.js",
     "stk-worker": "node ./services/workers/stk.js",
     "callback-worker": "node ./services/workers/callback.js",
@@ -13,7 +13,9 @@
     "b2c-worker": "node ./services/workers/b2c.js",
     "stk-status-worker": "node ./services/workers/stk_query.js",
     "txn-status-worker": "node ./services/workers/txn_status.js",
-    "split-worker": "node ./services/workers/split.js"
+    "split-worker": "node ./services/workers/split.js",
+    "airtel-money-stk-worker": "node ./services/airtel/workers/stk.js",
+    "airtel-money-b2c-worker": "node ./services/airtel/workers/b2c.js"
   },
   "author": "Larry Kiniu",
   "license": "ISC",

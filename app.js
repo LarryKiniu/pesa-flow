@@ -42,7 +42,7 @@ createBullBoard({
 		new BullMQAdapter(splitStkRequestQueue),
 		new BullMQAdapter(splitStkStatusQueue),
 		new BullMQAdapter(splitB2mQueue),
-		new BullMQAdapater(airtelMoneyStkQueue),
+		new BullMQAdapter(airtelMoneyStkQueue),
 		new BullMQAdapter(airtelMoneyB2CQueue)
 	],
 	serverAdapter: serverAdapter

@@ -7,7 +7,7 @@ const authenticate = require("../auth");
 const connectDB = require("../../../repository/db");
 const AirtelMoneyRequest = require("../../../repository/models/airtelMoneyRequestModel");
 const AirtelMoneyResult = require("../../../repository/models/airtelMoneyResultModel");
-const ClientRequest = require("../../../respository/models/clientRequestModel");
+const ClientRequest = require("../../../repository/models/clientRequestModel");
 const sendCallback = require("../../sendCallback");
 
 connectDB().catch( error => logger.error(error.message));
