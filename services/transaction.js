@@ -13,7 +13,7 @@ const stkQueue = new Queue("stk-queue", { connection: redisConnection });
 const statusQueue = new Queue("status-queue", { connection: redisConnection });
 const stkStatusQueue = new Queue("stk-status-queue", { connection: redisConnection });
 const airtelMoneyStkQueue = new Queue("airtel-money-stk-queue", { connection: redisConnection });
-const airtelMoneyB2CQueue = new Queue("airtel-money-b2c-queue", { connectin: redisConnection });
+const airtelMoneyB2CQueue = new Queue("airtel-money-b2c-queue", { connection: redisConnection });
 
 const TXN_QUEUE_MAP = {
 	"STK": stkQueue,

@@ -41,7 +41,6 @@ const worker = new Worker("airtel-money-b2c-queue", async (job) => {
 	const { requestID, destination, amount, transactionId, remarks, accountNumber } = job.data;
 	try {
 		const token = await authenticate();
-		console.log("token", token);
 		const b2c_response = await b2cRequest(
 			token,
 			destination,
