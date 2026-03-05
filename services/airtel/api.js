@@ -1,6 +1,6 @@
 const axios = require("axios");
 const https = require("https");
-const encrypt = require("./encrypt");
+const encryptPassword = require("./encrypt");
 const logger = require("../../configs/logger");
 
 const stkRequest = (token, destination, amount, transactionId, remarks, accountNumber) => {
