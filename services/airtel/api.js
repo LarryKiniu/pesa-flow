@@ -1,4 +1,5 @@
 const axios = require("axios");
+const https = require("https");
 const encrypt = require("./encrypt");
 const logger = require("../../configs/logger");
 
@@ -28,7 +29,10 @@ const stkRequest = (token, destination, amount, transactionId, remarks, accountN
 			"X-Country": "KE",
 			"X-Currency": "KES"
 		},
-		data: record
+		data: record,
+		httpsAgent: new https.Agent({
+			rejectUnauthorized: false
+		})
 	})
 	.then( (response) => {
 		return {
@@ -70,7 +74,10 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 			"X-Country": "KE",
 			"X-Currency": "KES"
 		},
-		data: record
+		data: record,
+		httpsAgent: new https.Agent({
+			rejectUnauthorized: false
+		})
 	})
 	.then( (response) => {
 		return {
