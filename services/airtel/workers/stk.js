@@ -14,7 +14,7 @@ const worker = new Worker("airtel-money-stk-queue", async (job) => {
 	const { requestID, destination, amount, transactionId, remarks, accountNumber } = job.data;
 	try {
 		const token = await authenticate();
-		console.log("token": token);
+		console.log("token", token);
 		const stk_response = await stkRequest(
 			token,
 			destination,
