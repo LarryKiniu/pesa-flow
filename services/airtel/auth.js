@@ -30,7 +30,7 @@ const getAuthToken = () => {
 const authenticate = () => {
 	return redisConnection.get(`airtel_access_token`)
 	.then( result => {
-		console.log("airtel access token": result);
+		console.log("airtel access token", result);
 		return result;
 	}).then( token => {
 		if(!token){
