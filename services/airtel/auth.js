@@ -26,19 +26,19 @@ const getAuthToken = () => {
 	})
 }
 
-const authenticate = (transactionType) => {
+const authenticate = () => {
 	return redisConnection.get(`airtel_access_token`)
 	.then( result => {
 		return result;
 	}).then( token => {
 		if(!token){
-			return getAuthToken(transactionType);
+			return getAuthToken();
 		} else {
 			return token;
 		}
 	}).catch( error => {
 		logger.error(error.message);
-		return getAuthToken(transactionType);
+		return getAuthToken();
 	});
 }
 
