@@ -1,5 +1,6 @@
 
 const axios = require("axios");
+const https = require("https");
 const redisConnection = require("../../configs/redis");
 const logger = require("../../configs/logger");
 
@@ -15,7 +16,10 @@ const getAuthToken = () => {
 			client_id: process.env.AIRTEL_CLIENT_ID,
 			client_secret: process.env.AIRTEL_CLIENT_SECRET,
 			grant_type: 'client_credentials'
-		}
+		},
+		httpsAgent: new https.Agent({
+			rejectUnauthhorized: false
+		})
 
 	}).then( response => {
 		const data = response.data;
