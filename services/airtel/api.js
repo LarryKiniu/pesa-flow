@@ -9,7 +9,7 @@ const stkRequest = (token, destination, amount, transactionId, remarks, accountN
 		"subscriber": {
 			"country": "KE",
 			"currency": "KES",
-			"msisdn": destination
+			"msisdn": destination.replace(/^254/, '')
 		},
 		"transaction": {
 			"amount": amount,
@@ -55,10 +55,10 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 		"pin": credentials,
 		"payee": {
 			"currency": "KES",
-			"msisdn": destination
+			"msisdn": destination.replace(/^254/, '')
 		},
 		"transaction": {
-			"amount": amount,
+			"amount": Number(amount),
 			"id": transactionId,
 			"type": "B2C"
 		}

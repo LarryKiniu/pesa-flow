@@ -19,6 +19,7 @@ const getAuthToken = () => {
 
 	}).then( response => {
 		const data = response.data;
+		console.log("authorization response: ", response.data);
 		redisConnection.set(`airtel_access_token`, data.access_token, "EX", Number(data.expires_in));
 		return data.access_token;
 	}).catch( error => {
@@ -29,6 +30,7 @@ const getAuthToken = () => {
 const authenticate = () => {
 	return redisConnection.get(`airtel_access_token`)
 	.then( result => {
+		console.log("airtel access token": result);
 		return result;
 	}).then( token => {
 		if(!token){
