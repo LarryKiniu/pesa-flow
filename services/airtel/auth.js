@@ -18,7 +18,7 @@ const getAuthToken = () => {
 			grant_type: 'client_credentials'
 		},
 		httpsAgent: new https.Agent({
-			rejectUnauthhorized: false
+			rejectUnauthorized: false
 		})
 
 	}).then( response => {
