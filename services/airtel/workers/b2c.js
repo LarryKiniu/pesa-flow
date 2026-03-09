@@ -72,7 +72,7 @@ const worker = new Worker("airtel-money-b2c-queue", async (job) => {
 			transactionStatus: airtelMoneyResult.status,
 			airtelMoneyTransactionId: airtelMoneyResult.mpesaTransactionId,
 			additionalInfo: {
-				result: req.body
+				result: b2c_response.responsePayload
 			}
 		}
 		await sendCallback(record);
