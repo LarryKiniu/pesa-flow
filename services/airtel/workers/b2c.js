@@ -25,7 +25,7 @@ const saveAirtelMoneyResult = async (clientRequest, airtelMoneyRequest, airtelMo
 		transactionId: clientRequest.requestPayload.transactionId,
 		transactionType: clientRequest.requestPayload.transactionType,
 		amount: airtelMoneyRequest.requestPayload.transaction.amount,
-		airtelMoneyTransactionId: airtelMoneyResult.transaction.airtel_money_id,
+		airtelMoneyTransactionId: airtelMoneyResult.transaction?.airtel_money_id,
 		status: status,
 		remarks: clientRequest.requestPayload.remarks,
 		callbackUrl: clientRequest.requestPayload.callbackUrl
