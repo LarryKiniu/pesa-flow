@@ -50,9 +50,6 @@ const stkRequest = (token, destination, amount, transactionId, remarks, accountN
 
 const b2cRequest = (token, destination, amount, transactionId, remarks, accountNumber) => {
 	let credentials = encryptPassword(process.env.AIRTEL_PIN, process.env.AIRTEL_PUBLIC_KEY);
-	console.log("pin", process.env.AIRTEL_PIN);
-	console.log("key", process.env.AIRTEL_PUBLIC_KEY);
-	console.log("creds", credentials);
 	let record = {
 		"reference": remarks,
 		"pin": credentials,

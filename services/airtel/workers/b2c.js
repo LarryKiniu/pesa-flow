@@ -49,6 +49,7 @@ const worker = new Worker("airtel-money-b2c-queue", async (job) => {
 			remarks,
 			accountNumber
 		);
+		console.log(b2c_response);
 	
 		// Save the bbg response in DB
 		const airtelMoneyRequest = new AirtelMoneyRequest({
