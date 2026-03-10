@@ -176,6 +176,8 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 		"Occassion": accountNumber
 	}
 
+	console.log(record)
+
 	return axios({
 		method: "post",
 		url: process.env.B2C_REQUEST_URL,
@@ -186,6 +188,7 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 		data: record
 	})
 	.then( response => {
+		console.log(response.data)
 		return {
 			transactionId,
 			requestPayload: record,
@@ -193,6 +196,7 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 		}
 	})
 	.catch( error => {
+		console.error(error)
 		logger.error(error.message);
 	})
 }
