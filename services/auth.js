@@ -54,7 +54,6 @@ const authenticate = (transactionType) => {
 	.then( result => {
 		return result;
 	}).then( token => {
-		token = null;
 		if(!token){
 			return getAuthToken(transactionType);
 		} else {
