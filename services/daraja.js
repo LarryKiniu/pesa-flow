@@ -164,7 +164,7 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 	let credentials = encryptPassword(process.env.B2C_MPESA_PWD, process.env.B2C_CERT_PATH);
 	let record = {
 		"OriginatorConversationID": transactionId,
-		"Initiator": process.env.B2C_INITIATOR,
+		"InitiatorName": process.env.B2C_INITIATOR,
 		"SecurityCredential": credentials,
 		"CommandID": process.env.B2C_COMMAND_ID,
 		"Amount": amount,
