@@ -28,8 +28,8 @@ const worker = new Worker("b2c-queue", async (job) => {
 			requestID: requestID,
 			transactionId: transactionId,
 			requestType: "B2C",
-			requestPayload: bbg_response.requestPayload,
-			responsePayload: bbg_response.responsePayload
+			requestPayload: b2c_response.requestPayload,
+			responsePayload: b2c_response.responsePayload
 		});
 		await darajaRequest.save();
 		// return results for logging
