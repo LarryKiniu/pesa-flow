@@ -36,6 +36,7 @@ const saveClientRequest = async (data) => {
 
 const executeTransaction = async (data) => {
 	const {requestID, transactionId, requestPayload } = data;
+	console.log("Starting transaction id:", transactionId);
 	try {
 		
 		const responsePayload = {
@@ -76,6 +77,7 @@ const executeTransaction = async (data) => {
 
 		return responsePayload;
 	} catch (err) {
+		console.error(err);
 		throw err;
 	}
 }
