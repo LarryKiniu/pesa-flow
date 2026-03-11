@@ -1,8 +1,8 @@
 const mongoose = require("mongoose");
 
 const splitResult = new mongoose.Schema({
-	requestID: String,
-	transactionId: String,
+	requestID: {type: String, index: true},
+	transactionId: {type: String, index: true},
 	destination: String,
 	amountExpected: String,
 	amountSettled: Number,

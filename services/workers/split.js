@@ -144,7 +144,7 @@ splitStkStatusWorker.on("failed", (job, error) => {
 
 const splitB2mWorker = new Worker("split-b2m-queue", async (job, token) => {
 	logger.info(`Job ${job.id} for Split B2M started processing`);
-	const { requestID, destination, amount, transactionId, remarks, accountNumber } = job.data;
+	const { requestID, destination, amount, transactionId, remarks, accountNumber, requestPayload } = job.data;
 	try {
 		const childJobs = await job.getChildrenValues();
 		let uniqueChildJobs = {};
@@ -159,7 +159,6 @@ const splitB2mWorker = new Worker("split-b2m-queue", async (job, token) => {
 				}
 			})
 		});
-		const { requestID, transactioId, requestPayload } = job.data;
 		const { transactionType } = requestPayload;
 		let step = job.data.step;
 		let results = {
@@ -207,7 +206,7 @@ const splitB2mWorker = new Worker("split-b2m-queue", async (job, token) => {
 									requestPayload.remarks,
 									requestPayload.accountNumber
 								);
-								console.log(response);
+								logger.info(`Split B2M response received for transaction: ${transactionId}`);
 								results.b2mResponse = response;
 								// Save the bbg response in DB
 								const darajaRequest = new DarajaRequest({

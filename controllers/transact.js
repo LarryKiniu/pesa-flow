@@ -11,7 +11,7 @@ const transact = async (req, res, next) => {
 		const validTransaction = validateClientTransactionRequest(req.body);
 		// Save the client request
 		const requestID = nanoid();
-		const { transactionId, ...rest } = req.body;
+		const { transactionId, ...rest } = validTransaction;
 		const clientResponse = await executeTransaction({
 			requestID,
 			transactionId,

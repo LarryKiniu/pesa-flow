@@ -33,7 +33,7 @@ const findSplitResult = async ( requestID ) => {
 
 const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 	const { ResultParameter } = darajaResult.Result.ResultParameters;
-	const amountObject = ResultParameter.filter( obj => obj.Name === "Amount" )[0];
+	const amountObject = ResultParameter.filter( obj => obj.Key === "Amount" )[0];
 	const status = Number(darajaResult.Result.ResultCode) === 0 ? "SUCCESS" : "FAILED";
 	let record = {
 		requestID: clientRequest.requestID,
@@ -63,7 +63,15 @@ const handleB2cResponse = async (req, res, next) => {
 		const validB2cCallback = validateB2cCallback(req.body);
 		const { OriginatorConversationID, ConversationID } = req.body.Result;
 		const darajaRequest = await findDarajaRequest(OriginatorConversationID, ConversationID);
+		if(!darajaRequest){
+			logger.error(`No daraja request found for OriginatorConversationID: ${OriginatorConversationID}`);
+			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
+		}
 		const originalClientRequest = await findClientRequest(darajaRequest.requestID);
+		if(!originalClientRequest){
+			logger.error(`No client request found for requestID: ${darajaRequest.requestID}`);
+			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
+		}
 		const { callbackUrl } = originalClientRequest.requestPayload;
 		const darajaResult = await saveDarajaResult(originalClientRequest, darajaRequest, req.body);
 
@@ -75,7 +83,7 @@ const handleB2cResponse = async (req, res, next) => {
 				const matchingStk = splitResult.stk.find( stk => stk.phone === contact.phone );
 				return {
 					...contact,
-					status: matchingStk.status
+					status: matchingStk.status ? matchingStk.status : "UNKNOWN";
 				}
 			});
 		}
@@ -112,7 +120,7 @@ const handleB2cResponse = async (req, res, next) => {
 		res.status(200).json(responsePayload);
 	} catch (error) {
 		logger.error(error.message);
-		throw error;
+		next(error);
 	}
 }
 

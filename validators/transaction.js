@@ -24,7 +24,17 @@ const clientTransactionRequestSchema = z.object({
 	expectedName: z.string().nullish(),
 	transactionType: z.enum(["B2C", "BBG", "BPB", "STATUS_CHECK", "STK", "STK_STATUS_CHECK"]),
 	amount: z.coerce.number(),
-	callbackUrl: z.string().url(),
+	callbackUrl: z.string().url().refine(url) => {
+		try {
+			const parsed = new URL(url);
+			if(parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+			const hostname = parsed.hostname;
+			if(hostname === "localhost" || hostname === "127.0.0.1" || hostname === "0.0.0.0") return false;
+			if(hostname.startsWith("10.") || hostname.startsWith("192.168.") || hostname.startsWith("169.")) return false;
+			if (/^172\.(1[6-9]|2\d|3[01])\./.test(hostname)) return false;
+			return true;
+		} catch { return false; }
+	},{ message: "callback url must not point to a private ip or internal network address" }),
 	remarks: z.string(),
 	accountNumber: z.string(),
 	split: z.boolean().optional(),
@@ -38,6 +48,18 @@ const clientTransactionRequestSchema = z.object({
 	},
 	{
 		message: "Split members are required if the transaction type is a split payment",
+		path: ["splitMembers"],
+	}
+).refine(
+	(data) => {
+		if(data.split === true && data.splitMembers && data.splitMembers.length > 0){
+			const total = data.splitMembers.reduce((sum, m) => sum + m.amount, 0);
+			return total <= data.amount;
+		}
+		return true;
+	},
+	{
+		message: "Sum of split member amounts must not exceed the total transaction amount",
 		path: ["splitMembers"],
 	}
 );

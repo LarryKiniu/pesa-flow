@@ -1,4 +1,5 @@
 const express = require("express");
+const validateCallbackSource = require("../../middlewares/validateCallbackSource");
 const transact = require("../../controllers/transact");
 const stkCallback = require("../../controllers/stkCallback");
 const bbgCallback = require("../../controllers/bbgCallback");
@@ -11,12 +12,12 @@ const airtelMoneyStkCallback = require("../../controllers/airtelMoneyStkCallback
 const router = express.Router();
 
 router.post("/transaction", transact);
-router.post("/stk_callback", stkCallback);
-router.post("/bbg_results", bbgCallback);
-router.post("/bpb_results", bpbCallback);
-router.post("/b2c_results", b2cCallback);
-router.post("/txn_status_results", txnStatusCallback);
-router.post("/ipn", topupCallback);
-router.post("/airtel_money_stk_callback", airtelMoneyStkCallback);
+router.post("/stk_callback",validateCallbackSource, stkCallback);
+router.post("/bbg_results",validateCallbackSource, bbgCallback);
+router.post("/bpb_results", validateCallbackSource, bpbCallback);
+router.post("/b2c_results", validateCallbackSource, b2cCallback);
+router.post("/txn_status_results", validateCallbackSource, txnStatusCallback);
+router.post("/ipn",validateCallbackSource, topupCallback);
+router.post("/airtel_money_stk_callback",validateCallbackSource, airtelMoneyStkCallback);
 
 module.exports = router;

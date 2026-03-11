@@ -1,8 +1,8 @@
 const mongoose = require("mongoose");
 
 const darajaResult = new mongoose.Schema({
-	requestID: String,
-	transactionId: String,
+	requestID: {type: String, index: true},
+	transactionId: {type: String, index: true},
 	transactionType: String,
 	amount: Number,
 	mpesaTransactionId: String,

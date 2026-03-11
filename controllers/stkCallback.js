@@ -25,10 +25,17 @@ const findClientRequest = async ( requestID ) => {
 }
 
 const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
-	const { Item } = darajaResult.Body.stkCallback.CallbackMetadata;
-	const amountObject = Item.filter( obj => obj.Name === "Amount" )[0];
-	const mpesaRefObject = Item.filter( obj => obj.Name === "MpesaReceiptNumber" )[0];
+	const callbackMetadata = darajaResult.Body.stkCallback.CallbackMetadata;
 	const status = darajaResult.Body.stkCallback.ResultCode === 0 ? "SUCCESS" : "FAILED";
+	let amount = clientRequest.requestPayload.amount;
+	let mpesaTransactionId = "";
+	if(callbackMetadata && callbackMetadata.Item){
+		const { Item } = callbackMetadata;
+		const amountObject = Item.find( obj => obj.Name === "Amount" );
+		const mpesaRefObject = Item.find( obj => obj.Name === "MpesaReceiptNumber" );
+		if(amountObject) amount = amountObject.Value;
+		if(mpesaRefObject) mpesaTransactionId = mpesaRefObject.Value;
+	}
 	let record = {
 		requestID: clientRequest.requestID,
 		transactionId: clientRequest.requestPayload.transactionId,
@@ -57,7 +64,15 @@ const handleStkResponse = async (req, res, next) => {
 		const validStkCallback = validateStkCallback(req.body);
 		const { MerchantRequestID, CheckoutRequestID } = req.body.Body.stkCallback;
 		const darajaRequest = await findDarajaRequest(MerchantRequestID, CheckoutRequestID);
+		if(!darajaRequest){
+			logger.error(`No daraja request found for MerchantRequestID: ${MerchantRequestID}`);
+			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
+		}
 		const originalClientRequest = await findClientRequest(darajaRequest.requestID);
+		if(!originalClientRequest){
+			logger.error(`No client request found for requestID: ${darajaRequest.requestID}`);
+			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
+		}
 		const { callbackUrl } = originalClientRequest.requestPayload;
 		const darajaResult = await saveDarajaResult(originalClientRequest, darajaRequest, req.body);
 
@@ -92,7 +107,7 @@ const handleStkResponse = async (req, res, next) => {
 		res.status(200).json(responsePayload);
 	} catch (error) {
 		logger.error(error.message);
-		throw error;
+		next(error);
 	}
 }
 

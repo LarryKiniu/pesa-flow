@@ -1,5 +1,4 @@
 const { Worker } = require("bullmq");
-const axios = require("axios");
 const redisConnection = require("../../configs/redis");
 const logger = require("../../configs/logger");
 const { bpbRequest } = require("../daraja");

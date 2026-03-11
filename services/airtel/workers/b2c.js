@@ -1,5 +1,4 @@
 const { Worker } = require("bullmq");
-const axios = require("axios");
 const redisConnection = require("../../../configs/redis");
 const logger = require("../../../configs/logger");
 const { b2cRequest } = require("../api");
@@ -49,7 +48,7 @@ const worker = new Worker("airtel-money-b2c-queue", async (job) => {
 			remarks,
 			accountNumber
 		);
-		console.log(b2c_response);
+		logger.info(`Airtel Money B2C response received for transactionId: ${transactionId}`);
 	
 		// Save the bbg response in DB
 		const airtelMoneyRequest = new AirtelMoneyRequest({

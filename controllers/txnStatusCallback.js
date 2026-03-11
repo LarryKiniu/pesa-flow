@@ -56,7 +56,15 @@ const handleTxnStatusResponse = async (req, res, next) => {
 		const validTxnStatusCallback = validateTxnStatusCallback(req.body);
 		const { OriginatorConversationID, ConversationID } = req.body.Result;
 		const darajaRequest = await findDarajaRequest(OriginatorConversationID, ConversationID);
+		if(!darajaRequest){
+			logger.error(`No daraja request found for OriginatorConversationID: ${OriginatorConversationID}`);
+			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
+		}
 		const originalClientRequest = await findClientRequest(darajaRequest.requestID);
+		if(!originalClientRequest){
+			logger.error(`No client request found for requestID: ${darajaRequest.requestID}`);
+			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
+		}
 		const { callbackUrl } = originalClientRequest.requestPayload;
 		const darajaResult = await saveDarajaResult(originalClientRequest, darajaRequest, req.body);
 
@@ -89,7 +97,7 @@ const handleTxnStatusResponse = async (req, res, next) => {
 		res.status(200).json(responsePayload);
 	} catch (error) {
 		logger.error(error.message);
-		throw error;
+		next(error);
 	}
 }
 

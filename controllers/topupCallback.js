@@ -43,7 +43,7 @@ const handleTopupIPN = async (req, res, next) => {
 		res.status(200).json(responsePayload);
 	} catch (error) {
 		logger.error(error.message);
-		throw error;
+		next(error);
 	}
 }
 

@@ -12,7 +12,7 @@ const stkCallbackSchema = z.object({
 			"ResultDesc": z.string(),
 			"CallbackMetadata":z.object({
 				"Item": z.array(itemSchema)
-			})
+			}).optional()
 		})
 	})
 });

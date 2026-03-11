@@ -1,8 +1,8 @@
 const mongoose = require("mongoose");
 
 const airtelMoneyRequest = new mongoose.Schema({
-	requestID: String,
-	transactionId: String,
+	requestID: {type: String, index: true},
+	transactionId: {type: String, index: true},
 	requestType: String,
 	requestPayload: { type: Object },
 	responsePayload: { type: Object }

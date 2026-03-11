@@ -49,7 +49,15 @@ const handleStkResponse = async (req, res, next) => {
 		const validStkCallback = validateStkCallback(req.body);
 		const { id, message, status_code, airtel_money_id } = req.body;
 		const airtelMoneyRequest = await findAirtelMoneyRequest(id);
+		if(!airtelMoneyRequest){
+			logger.error(`No Airtel Money request found for id: ${id}`);
+			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
+		}
 		const originalClientRequest = await findClientRequest(airtelMoneyRequest.requestID);
+		if(!originalClientRequest){
+			logger.error(`No client request found for requestID: ${airtelMoneyRequest.requestID}`);
+			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
+		}
 		const { callbackUrl } = originalClientRequest.requestPayload;
 		const airtelMoneyResult = await saveAirtelMoneyResult(originalClientRequest, airtelMoneyRequest, req.body);
 
@@ -82,7 +90,7 @@ const handleStkResponse = async (req, res, next) => {
 		res.status(200).json(responsePayload);
 	} catch (error) {
 		logger.error(error.message);
-		throw error;
+		next(error);
 	}
 }
 

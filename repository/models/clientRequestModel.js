@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const clientRequest = new mongoose.Schema({
-	requestID: String,
+	requestID: {type: String, index: true},
 	requestPayload: { type: Object },
 	responsePayload: { type: Object }
 }, { strict: false, timestamps: true });

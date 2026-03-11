@@ -58,6 +58,10 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 app.use(pinoHttp({ logger }));
 
+app.get("/health", (req, res) => {
+	res.status(200).json({ status: "ok" });
+});
+
 // Routes go here
 app.use("/v1",v1);
 

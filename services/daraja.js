@@ -4,7 +4,7 @@ const encryptPassword = require("./encrypt");
 const logger = require("../configs/logger");
 
 const getRequestData = (shortCode, passKey) => {
-	let timestamp = moment().format("YYYYMMDDHHMMSS");
+	let timestamp = moment().tz("Africa/Nairobi").format("YYYYMMDDHHmmss");
 	let data = `${shortCode}${passKey}${timestamp}`;
 	let buff = Buffer.from(data);
 	let base64Data = buff.toString("base64");
@@ -79,6 +79,7 @@ const stkConfirm = (token, checkoutRequestId) => {
 	})
 	.catch( error => {
 		logger.error(error.message);
+		throw error;
 	});
 }
 
@@ -118,6 +119,7 @@ const bbgRequest = (token, destination, amount, transactionId, remarks, accountN
 	})
 	.catch( error => {
 		logger.error(error.message);
+		throw error;
 	})
 }
 
@@ -157,6 +159,7 @@ const bpbRequest = (token, destination, amount, transactionId, remarks, accountN
 	})
 	.catch( error => {
 		logger.error(error.message);
+		throw error;
 	})
 }
 
@@ -194,6 +197,7 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 	})
 	.catch( error => {
 		logger.error(error.message);
+		throw error;
 	})
 }
 
@@ -234,6 +238,7 @@ const transactionStatus = (token, transactionId, originalConversationId, origina
 	})
 	.catch( error => {
 		logger.error(error.message);
+		throw error;
 	})
 }
 

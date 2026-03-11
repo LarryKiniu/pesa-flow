@@ -46,6 +46,7 @@ const getAuthToken = (transactionType) => {
 		return data.access_token;
 	}).catch( error => {
 		logger.error(error.message);
+		throw error;
 	})
 }
 

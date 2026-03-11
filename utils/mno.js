@@ -5,7 +5,7 @@
  */
 function getKenyanOperator(phoneNumber) {
     // 1. Sanitize the number (remove country code if present, remove spaces, etc.)
-    let cleanNumber = phoneNumber.replace(/\s/g, '').replace(/^254/, '0');
+    let cleanNumber = phoneNumber.replace(/\s/g, '').replace(/^+?254/, '0');
 
     // Ensure the number starts with '0' and has the correct length for a local number
     if (!cleanNumber.startsWith('0') || cleanNumber.length !== 10) {

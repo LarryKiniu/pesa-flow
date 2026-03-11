@@ -1,5 +1,6 @@
 const { Queue } = require("bullmq");
 const redisConnection = require("../configs/redis");
+const logger = require("../configs/logger");
 const ClientRequest = require("../repository/models/clientRequestModel");
 const { createJobs, createFlow } = require("./flow");
 const getKenyanOperator = require("../utils/mno");
@@ -36,7 +37,7 @@ const saveClientRequest = async (data) => {
 
 const executeTransaction = async (data) => {
 	const {requestID, transactionId, requestPayload } = data;
-	console.log("Starting transaction id:", transactionId);
+	logger.info(`Starting transaction id: ${transactionId}`);
 	try {
 		
 		const responsePayload = {
