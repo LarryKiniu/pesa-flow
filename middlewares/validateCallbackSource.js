@@ -1,4 +1,4 @@
-const logger = require("../config/logger");
+const logger = require("../configs/logger");
 
 const MPESA_IP_WHITELIST = process.env.MPESA_IP_WHITELIST ? process.env.MPESA_IP_WHITELIST.split(",").map(ip => ip.trim()) : [];
 

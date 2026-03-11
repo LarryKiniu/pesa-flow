@@ -83,7 +83,7 @@ const handleB2cResponse = async (req, res, next) => {
 				const matchingStk = splitResult.stk.find( stk => stk.phone === contact.phone );
 				return {
 					...contact,
-					status: matchingStk.status ? matchingStk.status : "UNKNOWN";
+					status: matchingStk.status ? matchingStk.status : "UNKNOWN"
 				}
 			});
 		}

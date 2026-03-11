@@ -24,7 +24,7 @@ const clientTransactionRequestSchema = z.object({
 	expectedName: z.string().nullish(),
 	transactionType: z.enum(["B2C", "BBG", "BPB", "STATUS_CHECK", "STK", "STK_STATUS_CHECK"]),
 	amount: z.coerce.number(),
-	callbackUrl: z.string().url().refine(url) => {
+	callbackUrl: z.string().url().refine(url => {
 		try {
 			const parsed = new URL(url);
 			if(parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
