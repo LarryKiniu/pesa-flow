@@ -19,7 +19,7 @@ const splitMembers = z.array(z.object({
 
 const clientTransactionRequestSchema = z.object({
 	transactionId: z.string(),
-	sourcePaybill: z.literal(STKShortcode).or(z.literal(BBGShortcode)).or(z.literal(BPBShortcode)).or(z.literal(B2CShortcode)),
+	sourcePaybill: z.string(), //z.literal(STKShortcode).or(z.literal(BBGShortcode)).or(z.literal(BPBShortcode)).or(z.literal(B2CShortcode)),
 	receiver: z.union([ z.string().min(6), kenyanPhoneNumberSchema ]),
 	expectedName: z.string().nullish(),
 	transactionType: z.enum(["B2C", "BBG", "BPB", "STATUS_CHECK", "STK", "STK_STATUS_CHECK"]),
