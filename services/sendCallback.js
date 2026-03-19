@@ -8,6 +8,7 @@ const sendCallback = async (data) => {
 		data,
 		{
 			attempts: 3,
+			delay: 5000,
 			backoff: {
 				type: "exponential",
 				delay: 10000
