@@ -32,14 +32,18 @@ const findSplitResult = async ( requestID ) => {
 }
 
 const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
-	const { ResultParameter } = darajaResult.Result.ResultParameters;
-	const amountObject = ResultParameter.filter( obj => obj.Key === "Amount" )[0];
+	let amount = clientRequest.requestPayload.amount;
+	if( darajaResult.Result.ResultParameters ) {
+		const { ResultParameter } = darajaResult.Result.ResultParameters;
+		const amountObject = ResultParameter.filter( obj => obj.Key === "Amount" )[0];
+		amount = amountObject.Value;
+	}
 	const status = Number(darajaResult.Result.ResultCode) === 0 ? "SUCCESS" : "FAILED";
 	let record = {
 		requestID: clientRequest.requestID,
 		transactionId: clientRequest.requestPayload.transactionId,
 		transactionType: clientRequest.requestPayload.transactionType,
-		amount: amountObject && amountObject.Value ? amountObject.Value : clientRequest.requestPayload.amount,
+		amount: amount,
 		mpesaTransactionId: darajaResult.Result.TransactionID,
 		status: status,
 		remarks: clientRequest.requestPayload.remarks,
