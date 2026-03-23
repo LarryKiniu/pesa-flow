@@ -58,7 +58,7 @@ const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 
 
 const handleB2cResponse = async (req, res, next) => {
-	req.log.info("Processing b2c response");
+	req.log.info(`Processing b2c response ${JSON.stringify(req.body)}`);
 	try{
 		const validB2cCallback = validateB2cCallback(req.body);
 		const { OriginatorConversationID, ConversationID } = req.body.Result;
