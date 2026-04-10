@@ -18,7 +18,7 @@ const findClientRequest = async ( requestID ) => {
 }
 
 const saveAirtelMoneyResult = async (clientRequest, airtelMoneyRequest, airtelMoneyResult) => {
-	const status = airtelMoneyResult.data?.transaction?.status_code === "TS" ? "SUCCESS" : "FAILED";
+	const status = airtelMoneyResult.data?.transaction?.status === "TS" ? "SUCCESS" : "FAILED";
 	let record = {
 		requestID: clientRequest.requestID,
 		transactionId: clientRequest.requestPayload.transactionId,
