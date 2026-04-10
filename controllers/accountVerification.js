@@ -27,6 +27,7 @@ const handleAccountVerification = async (req, res, next) => {
 		const data = {
 			phoneNumber: phoneNumber
 		}
+		console.log(process.env.ACCOUNT_VERIFICATION_URL);
 
 		const response = await axios.post(process.env.ACCOUNT_VERIFICATION_URL, data);
 
