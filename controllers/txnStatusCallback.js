@@ -32,14 +32,22 @@ const findClientRequest = async ( requestID ) => {
 
 const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 	const { ResultParameter } = darajaResult.Result.ResultParameters;
-	const amountObject = ResultParameter.filter( obj => obj.Key === "Amount" )[0];
-	const transactionStatus = ResultParameter.filter( obj => obj.Key === "TransactionStatus" )[0];
-	const status = transactionStatus.Value === "Completed" ? "SUCCESS" : "FAILED";
+	let status;
+	let amount;
+	if(!ResultParameter){
+		status = "FAILED";
+		amount = clientRequest.requestPayload.amount;
+	} else {
+		let amountObject = ResultParameter.filter( obj => obj.Key === "Amount" )[0];
+		amount =  amountObject.Value;
+		let transactionStatus = ResultParameter.filter( obj => obj.Key === "TransactionStatus" )[0];
+		status = transactionStatus.Value === "Completed" ? "SUCCESS" : "FAILED";
+	}
 	let record = {
 		requestID: clientRequest.requestID,
 		transactionId: clientRequest.requestPayload.transactionId,
 		transactionType: clientRequest.requestPayload.transactionType,
-		amount: amountObject.Value,
+		amount: amount,
 		mpesaTransactionId: darajaResult.Result.TransactionID,
 		status: status,
 		remarks: clientRequest.requestPayload.remarks,

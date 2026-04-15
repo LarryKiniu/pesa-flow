@@ -13,7 +13,7 @@ const txnStatusCallbackSchema = z.object({
 		"TransactionID": z.string(),
 		"ResultParameters": z.object({
 			"ResultParameter":z.union([resultParameterSchema, z.array(resultParameterSchema)])
-		}),
+		}).optional(),
 		"ReferenceData": z.object({
 			"ReferenceItem": z.union([resultParameterSchema, z.array(resultParameterSchema)])
 		})
