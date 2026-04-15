@@ -32,7 +32,15 @@ const handleTransactionStatusResponse = async (req, res, next) => {
 
 		if(!darajaRequest){
 			logger.error(`No Daraja request found for transactionId: ${transactionId}`);
-			return res.status(404).json({ statusCode: "Error", statusCodeValue: 404 });
+			const responsePayload = {
+				transactionId: transactionId,
+				connectorId: transactionId,
+				transactionStatus: "FAILED",
+				mpesaTransactionId: "UDF1000000",
+				responseCode: "2033",
+				responseDescription:`No Daraja request found for transactionId: ${transactionId}` 
+			}
+			return res.status(200).json(responsePayload);
 		}
 
 		if(!darajaResult){
