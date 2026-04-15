@@ -31,13 +31,13 @@ const findClientRequest = async ( requestID ) => {
 }
 
 const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
-	const { ResultParameter } = darajaResult.Result.ResultParameters;
 	let status;
 	let amount;
-	if(!ResultParameter){
+	if(!darajaResult.Result.ResultParameters){
 		status = "FAILED";
 		amount = clientRequest.requestPayload.amount;
 	} else {
+		const { ResultParameter } = darajaResult.Result.ResultParameters;
 		let amountObject = ResultParameter.filter( obj => obj.Key === "Amount" )[0];
 		amount =  amountObject.Value;
 		let transactionStatus = ResultParameter.filter( obj => obj.Key === "TransactionStatus" )[0];
