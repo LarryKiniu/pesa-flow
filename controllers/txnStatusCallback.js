@@ -53,6 +53,7 @@ const saveDarajaResult = async (clientRequest, darajaRequest, darajaResult) => {
 const handleTxnStatusResponse = async (req, res, next) => {
 	req.log.info("Processing txn status response");
 	try{
+		console.log(req.body);
 		const validTxnStatusCallback = validateTxnStatusCallback(req.body);
 		const { OriginatorConversationID, ConversationID } = req.body.Result;
 		const darajaRequest = await findDarajaRequest(OriginatorConversationID, ConversationID);
