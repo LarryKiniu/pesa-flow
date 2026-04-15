@@ -18,6 +18,12 @@ const findDarajaRequest = async ( OriginatorConversationID, ConversationID ) => 
 	});
 }
 
+const findOriginalDarajaRequest = async ( OriginatorConversationID ) => {
+	return await DarajaRequest.findOne({
+		"responsePayload.OriginatorConversationID": OriginatorConversationID
+	});
+}
+
 const findClientRequest = async ( requestID ) => {
 	return await ClientRequest.findOne({
 		"requestID": requestID
@@ -61,13 +67,18 @@ const handleTxnStatusResponse = async (req, res, next) => {
 			logger.error(`No daraja request found for OriginatorConversationID: ${OriginatorConversationID}`);
 			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
 		}
-		const originalClientRequest = await findClientRequest(darajaRequest.requestID);
+		const originalDarajaRequest = await findOriginalDarajaRequest(darajaRequest.requestPayload.OriginalConversationID);
+		if(!originalDarajaRequest){
+			logger.error(`No daraja request found for OriginatorConversationID: ${darajaRequest.requestPayload.OriginatorConversationID}`);
+			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
+		}
+		const originalClientRequest = await findClientRequest(originalDarajaRequest.requestID);
 		if(!originalClientRequest){
 			logger.error(`No client request found for requestID: ${darajaRequest.requestID}`);
 			return res.status(200).json({ statusCode: "OK", statusCodeValue: 200 });
 		}
 		const { callbackUrl } = originalClientRequest.requestPayload;
-		const darajaResult = await saveDarajaResult(originalClientRequest, darajaRequest, req.body);
+		const darajaResult = await saveDarajaResult(originalClientRequest, originalDarajaRequest, req.body);
 
 		let record = {
 			callbackUrl: callbackUrl,
