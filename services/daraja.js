@@ -210,7 +210,7 @@ const transactionStatus = (token, transactionId, originalConversationId, origina
 		"Initiator": initiator,
 		"SecurityCredential": credentials,
 		"CommandID": process.env.TXN_STATUS_COMMAND_ID,
-		"TransactionID": transactionId,
+		"TransactionID": "",
 		"OriginalConversationID": originalConversationId,
 		"PartyA": partyA,
 		"IdentifierType": process.env.TXN_STATUS_IDENTIFIER_TYPE,

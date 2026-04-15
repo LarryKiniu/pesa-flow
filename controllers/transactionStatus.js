@@ -1,6 +1,11 @@
 const logger = require("../configs/logger");
 const DarajaRequest = require("../repository/models/darajaRequestModel");
 const DarajaResult = require("../repository/models/darajaResultModel");
+const { executeTransaction } = require("../services/transaction");
+const { nanoid } = require("nanoid");
+const { Queue } = require("bullmq");
+const redisConnection = require("../configs/redis");
+const statusQueue = new Queue("status-queue", { connection: redisConnection });
 
 const findDarajaResult = async ( transactionId ) => {
 	return await DarajaResult.findOne({
@@ -23,14 +28,26 @@ const handleTransactionStatusResponse = async (req, res, next) => {
 			return res.status(400).json({ statusCode: "Error", statusCodeValue: 400 });
 		}
 		const darajaResult = await findDarajaResult(transactionId);
-		const darajaRequest = await findDarajaRequest(transactionId);
-		if(!darajaResult){
-			logger.error(`No Daraja response found for transactionId: ${transactionId}`);
-			return res.status(404).json({ statusCode: "Error", statusCodeValue: 404 });
-		}
+		const darajaRequest = await findDarajaRequest(transactionId);	
 
 		if(!darajaRequest){
 			logger.error(`No Daraja request found for transactionId: ${transactionId}`);
+			return res.status(404).json({ statusCode: "Error", statusCodeValue: 404 });
+		}
+
+		if(!darajaResult){
+			logger.error(`No Daraja response found for transactionId: ${transactionId}`);
+			const requestID = nanoid();
+			await statusQueue.add(`execute-status-check`, {
+				requestID: requestID,
+				transactionId: transactionId	
+			}, {
+				attempts: 3,
+				backoff: {
+					type: "exponential",
+					delay: 10000
+				}
+			});	
 			return res.status(404).json({ statusCode: "Error", statusCodeValue: 404 });
 		}
 
