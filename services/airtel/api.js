@@ -35,6 +35,7 @@ const stkRequest = (token, destination, amount, transactionId, remarks, accountN
 		})
 	})
 	.then( (response) => {
+		console.log(JSON.stringify(response.data, null, 2));
 		return {
 			transactionId,
 			requestPayload: record,
@@ -80,6 +81,7 @@ const b2cRequest = (token, destination, amount, transactionId, remarks, accountN
 		})
 	})
 	.then( (response) => {
+		console.log(JSON.stringify(response.data, null, 2));
 		return {
 			transactionId,
 			requestPayload: record,

@@ -45,6 +45,7 @@ const saveAirtelMoneyResult = async (clientRequest, airtelMoneyRequest, airtelMo
 
 const handleStkResponse = async (req, res, next) => {
 	req.log.info("Processing airtel money stk response");
+	console.log(JSON.stringify(req.body, null, 2));
 	try{
 		const validStkCallback = validateStkCallback(req.body);
 		const { id, message, status_code, airtel_money_id } = req.body;
