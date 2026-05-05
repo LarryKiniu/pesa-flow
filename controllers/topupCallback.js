@@ -3,10 +3,17 @@ const sendCallback = require("../services/sendCallback");
 const logger = require("../configs/logger");
 const { validateTopupCallback } = require("../validators/topupCallback");
 const ClientRequest = require("../repository/models/clientRequestModel");
+const DarajaResult = require("../repository/models/darajaResultModel");
 
 const saveClientRequest = async (data) => {
 	const clientRequest = new ClientRequest(data);
 	await clientRequest.save();
+}
+
+const findDarajaResult = async ( transactionId ) => {
+	return await DarajaResult.findOne({
+		"mpesaTransactionId": transactionId
+	});
 }
 
 const validatePhoneNumber = (number) => {
@@ -21,11 +28,17 @@ const handleTopupIPN = async (req, res, next) => {
 	try{
 		const validTopupCallback = validateTopupCallback(req.body);
 		const { TransID, TransAmount, BillRefNumber, MSISDN, FirstName, MiddleName, LastName } = req.body;
+		const darajaResult = await findDarajaResult(TransID);
+		console.log("darajaResult", darajaResult);
+		if(darajaResult){
+			logger.info(`Daraja result found for TransID: ${TransID}. No further processing`);
+			return res.status(200).json({ ResultCode: "0", ResultDesc: "Accepted" });
+		}
 		const requestID = nanoid();
 		const phoneNumber = `254${BillRefNumber.slice(-9)}`;
 
 		let record = {
-			callbackUrl: process.env.TOPUP_IPN_URL,
+			callbackUrl: process.env.TOPUP_IPN_CONFIRMATION_URL,
 			transactionId: TransID,
 			connectorId: requestID,
 			transactionStatus: "SUCCESS",
