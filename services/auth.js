@@ -82,6 +82,7 @@ const authenticate = (transactionType) => {
 		console.log("registerurl response", response.data);
 	})
 	.catch( error => {
+		console.error(error);
 		logger.error(error.message);
 		return getAuthToken(transactionType);
 	});
