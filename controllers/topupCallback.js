@@ -19,7 +19,6 @@ const findDarajaResult = async ( transactionId ) => {
 const validatePhoneNumber = (number) => {
 	// Regex to check valid phone number.
 	const kePhoneRegex = /^(?:\+254|254|0)?([71]\d{8})$/;
-	console.log("validate phone: ", number, kePhoneRegex.test(number))
     	return kePhoneRegex.test(number);
 }
 
@@ -29,7 +28,6 @@ const handleTopupIPN = async (req, res, next) => {
 		const validTopupCallback = validateTopupCallback(req.body);
 		const { TransID, TransAmount, BillRefNumber, MSISDN, FirstName, MiddleName, LastName } = req.body;
 		const darajaResult = await findDarajaResult(TransID);
-		console.log("darajaResult", darajaResult);
 		if(darajaResult){
 			logger.info(`Daraja result found for TransID: ${TransID}. No further processing`);
 			return res.status(200).json({ ResultCode: "0", ResultDesc: "Accepted" });

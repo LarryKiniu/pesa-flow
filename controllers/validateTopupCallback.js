@@ -8,7 +8,6 @@ const getAccount = async (phoneNumber) => {
 	}
 	const requestID = nanoid();
 	try {
-		console.log("verification url", process.env.TOPUP_IPN_VALIDATION_URL);
 		const response = await axios.post(process.env.TOPUP_IPN_VALIDATION_URL, body, {
 			headers: {
 			"deviceId": requestID,
@@ -16,7 +15,6 @@ const getAccount = async (phoneNumber) => {
 			"Content-Type": "application/json"
 		}
 		});
-		console.log("account verification result", response.data);
 		return response.data;
 	} catch (error) {
 		logger.error(`Unable to validate phoneNumber: ${phoneNumber}. Error: ${error.message}`);
