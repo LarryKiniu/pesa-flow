@@ -65,8 +65,8 @@ const authenticate = (transactionType) => {
 		const record = {
   			"ShortCode": "7002597",
   			"ResponseType": "Completed",
-  			"ConfirmationURL": "https://backend.sharedly.co/mpesa-gateway/v1/ipn/confirm",
-  			"ValidationURL": "https://backend.sharedly.co/mpesa-gateway/v1/ipn/validate"
+  			"ConfirmationURL": "https://backend.sharedly.co/sharedly-gateway/v1/ipn/confirm",
+  			"ValidationURL": "https://backend.sharedly.co/sharedly-gateway/v1/ipn/validate"
 		}
 		return axios({
 			method: "post",
