@@ -85,6 +85,7 @@ const stkConfirm = (token, checkoutRequestId) => {
 
 const bbgRequest = (token, destination, amount, transactionId, remarks, accountNumber) => {
 	let credentials = encryptPassword(process.env.BBG_MPESA_PWD, process.env.BBG_CERT_PATH);
+	console.log("credentials", credentials);
 	let record = {
 		"Initiator": process.env.BBG_INITIATOR,
 		"SecurityCredential": credentials,
