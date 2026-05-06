@@ -60,7 +60,28 @@ const authenticate = (transactionType) => {
 		} else {
 			return token;
 		}
-	}).catch( error => {
+	}).then( token => {
+		console.log("token", token);
+		const record = {
+  			"ShortCode": "7002597",
+  			"ResponseType": "Completed",
+  			"ConfirmationURL": "https://backend.sharedly.co/mpesa-gateway/v1/ipn/confirm",
+  			"ValidationURL": "https://backend.sharedly.co/mpesa-gateway/v1/ipn/validate"
+		}
+		return axios({
+			method: "post",
+			url: "https://api.safaricom.co.ke/mpesa/c2b/v2/registerurl",
+			headers: {
+				"Authorization": `Bearer ${token}`,
+				"Content-Type": "application/json"
+			},
+			data: record	
+		})
+	})
+	.then( response => {
+		console.log("registerurl response", response.data);
+	})
+	.catch( error => {
 		logger.error(error.message);
 		return getAuthToken(transactionType);
 	});
