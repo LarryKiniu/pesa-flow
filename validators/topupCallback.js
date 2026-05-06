@@ -7,13 +7,13 @@ const topupCallbackSchema = z.object({
 	"TransAmount": z.coerce.number(),
 	"BusinessShortCode": z.string(),
 	"BillRefNumber": z.string(),
-	"InvoiceNumber": z.string(),
-	"OrgAccountBalance": z.string(),
-	"ThirdPartyTransID": z.string(),
+	"InvoiceNumber": z.string().optional(),
+	"OrgAccountBalance": z.string().optional(),
+	"ThirdPartyTransID": z.string().optional(),
 	"MSISDN": z.string(),
-	"FirstName": z.string(),
-	"MiddleName": z.string(),
-	"LastName": z.string()
+	"FirstName": z.string().optional(),
+	"MiddleName": z.string().optional(),
+	"LastName": z.string().optional()
 });
 
 const validateTopupCallback = ( data ) => {
