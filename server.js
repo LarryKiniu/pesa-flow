@@ -10,5 +10,5 @@ const logger = require("./configs/logger");
 const port = process.env.SERVER_PORT || 3008;
 
 app.listen(port, () => {
-	logger.info(`MPESA-GATEWAY server started on port ${port}`);
+	logger.info(`Mpesa-Gateway server started on port ${port}`);
 });
