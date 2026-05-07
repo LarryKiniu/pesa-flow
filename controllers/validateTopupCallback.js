@@ -22,16 +22,32 @@ const getAccount = async (phoneNumber) => {
 	}
 }
 
+const validatePhoneNumber = (number) => {
+	// Regex to check valid phone number.
+	const kePhoneRegex = /^(?:\+254|254|0)?([71]\d{8})$/;
+    	return kePhoneRegex.test(number);
+}
+
 const validateAccount = (account) => {
 	return account.exists && account.kyc_level === "KYC_LEVEL_2" && !account.frozen && !account.banned;
 }
 
 const handleValidateTopupCallback = async (req,res) => {
 	logger.info(`Validating topup ipn`);
-	const { BillRefNumber } = req.body;
+	const { BillRefNumber } = req.body;	
 
-	const account = await getAccount(BillRefNumber);
-	if( validateAccount(account)){
+	if(!validatePhoneNumber(BillRefNumber)){
+		const response = {
+			ResultCode: "C2B0012",
+			ResultDesc: "Rejected"
+		}
+		return res.status(200).json(response);
+	}
+
+	const phoneNumber = `254${BillRefNumber.slice(-9)}`;
+
+	const account = await getAccount(phoneNumber);
+	if(validateAccount(account)){
 		const response = {
 			ResultCode: "0",
 			ResultDesc: "Accepted"
