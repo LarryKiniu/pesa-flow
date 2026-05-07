@@ -9,6 +9,7 @@ const worker = new Worker("callback-queue", async (job) => {
 	try {
 		await axios.post(callbackUrl, data);
 	} catch (error) {
+		console.error(error);
 		logger.error(error.message);
 		throw error;
 	}
