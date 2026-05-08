@@ -7,7 +7,13 @@ const worker = new Worker("callback-queue", async (job) => {
 	logger.info(`Job ${job.id} for callback started`);
 	const { callbackUrl, ...data } = job.data;
 	try {
-		await axios.post(callbackUrl, data);
+		await axios.post(callbackUrl, data, {
+			headers: {
+				"deviceId": data.connectorId,
+				"deviceType": `MPESA_GATEWAY`,
+				"Content-Type": "application/json"
+			}
+		});
 	} catch (error) {
 		console.error(error);
 		logger.error(error.message);
