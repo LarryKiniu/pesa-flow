@@ -27,7 +27,6 @@ const handleTopupIPN = async (req, res, next) => {
 	try{
 		const validTopupCallback = validateTopupCallback(req.body);
 		const { TransID, TransAmount, BillRefNumber, MSISDN, FirstName, MiddleName, LastName } = req.body;
-		console.log("request boody confirmation", req.body);
 		const darajaResult = await findDarajaResult(TransID);
 		if(darajaResult){
 			logger.info(`Daraja result found for TransID: ${TransID}. No further processing`);
@@ -35,8 +34,6 @@ const handleTopupIPN = async (req, res, next) => {
 		}
 		const requestID = nanoid();
 		const phoneNumber = `254${BillRefNumber.slice(-9)}`;
-
-		console.log("phoneNumber", phoneNumber);
 
 		let record = {
 			callbackUrl: process.env.TOPUP_IPN_CONFIRMATION_URL,

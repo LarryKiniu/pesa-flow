@@ -35,16 +35,8 @@ const validateAccount = (account) => {
 const handleValidateTopupCallback = async (req,res) => {
 	logger.info(`Validating topup ipn`);
 	const { BillRefNumber } = req.body;
-
-	console.log("Request Body", req.body);	
-
 	const phoneNumber = `254${BillRefNumber.slice(-9)}`;
-
-	console.log("phoneNumber", phoneNumber);
-
 	const account = await getAccount(phoneNumber);
-
-	console.log("account", account);
 	if(validateAccount(account)){
 		const response = {
 			ResultCode: "0",
