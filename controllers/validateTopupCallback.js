@@ -32,24 +32,29 @@ const validateAccount = (account) => {
 	return account.exists && account.kyc_level === "KYC_LEVEL_2" && !account.frozen && !account.banned;
 }
 
-const handleValidateTopupCallback = async (req,res) => {
+const handleValidateTopupCallback = async (req,res,next) => {
 	logger.info(`Validating topup ipn`);
 	const { BillRefNumber } = req.body;
-	const phoneNumber = `254${BillRefNumber.slice(-9)}`;
-	const account = await getAccount(phoneNumber);
-	if(validateAccount(account)){
-		const response = {
-			ResultCode: "0",
-			ResultDesc: "Accepted"
-		}
+	try{
+		const phoneNumber = `254${BillRefNumber.slice(-9)}`;
+		const account = await getAccount(phoneNumber);
+		if(validateAccount(account)){
+			const response = {
+				ResultCode: "0",
+				ResultDesc: "Accepted"
+			}
 
-		return res.status(200).json(response);
-	} else {
-		const response = {
-			ResultCode: "C2B0012",
-			ResultDesc: "Rejected"
+			return res.status(200).json(response);
+		} else {
+			const response = {
+				ResultCode: "C2B0012",
+				ResultDesc: "Rejected"
+			}
+			return res.status(200).json(response);
 		}
-		return res.status(200).json(response);
+	} catch (error) {
+		logger.error(`Error validating phone number: ${error.message}`);
+		next(error);
 	}
 }
 
