@@ -29,6 +29,7 @@ const validatePhoneNumber = (number) => {
 }
 
 const validateAccount = (account) => {
+	// Check if account is ok
 	return account.exists && account.kyc_level === "KYC_LEVEL_2" && !account.frozen && !account.banned;
 }
 
