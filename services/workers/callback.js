@@ -15,7 +15,6 @@ const worker = new Worker("callback-queue", async (job) => {
 			}
 		});
 	} catch (error) {
-		console.error(error);
 		logger.error(error.message);
 		throw error;
 	}

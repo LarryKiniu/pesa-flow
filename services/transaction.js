@@ -78,7 +78,7 @@ const executeTransaction = async (data) => {
 
 		return responsePayload;
 	} catch (err) {
-		console.error(err);
+		logger.error(`An error occurred while executing transaction: ${err.message}`);
 		throw err;
 	}
 }

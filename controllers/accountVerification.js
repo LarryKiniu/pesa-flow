@@ -13,7 +13,6 @@ const saveClientRequest = async (data) => {
 const validatePhoneNumber = (number) => {
 	// Regex to check valid phone number.
 	const kePhoneRegex = /^(?:\+254|254|0)?([71]\d{8})$/;
-	console.log("validate phone: ", number, kePhoneRegex.test(number))
     	return kePhoneRegex.test(number);
 }
 
@@ -27,7 +26,6 @@ const handleAccountVerification = async (req, res, next) => {
 		const data = {
 			phoneNumber: phoneNumber
 		}
-		console.log(process.env.ACCOUNT_VERIFICATION_URL);
 
 		const response = await axios.post(process.env.ACCOUNT_VERIFICATION_URL, data);
 
